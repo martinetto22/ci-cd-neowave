@@ -1,0 +1,135 @@
+version: 0.2
+
+env:
+  variables:
+    CONTAINER_PORT: "3000"
+    CONTAINER_NAME: "NW-hello-world-container-stg"
+    ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
+    ECS_SERVICE_NAME: "NW-service-stg"
+
+phases:
+
+  pre_build:
+    commands:
+    - echo "Recuperando credenciales de Docker Hub de Secrets Manager..."
+    - CREDENTIALS=$(aws secretsmanager get-secret-value --secret-id docker_hub_credentials --query SecretString --output text | jq -r '.')
+    - export DOCKER_USERNAME=$(echo $CREDENTIALS | jq -r '.docker_hub_username')
+    - export DOCKER_TOKEN=$(echo $CREDENTIALS | jq -r '.docker_hub_token')  # Usando la nueva clave 'token'
+
+    - echo "CREDS"
+    - echo $DOCKER_TOKEN
+    - echo $DOCKER_USERNAME
+
+    - echo "Autenticando en Docker Hub con PAT..."
+    - echo $DOCKER_TOKEN | docker login --username $DOCKER_USERNAME --password-stdin
+
+    # Autenticación en AWS Docker
+    - aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin $REPOSITORY_URI
+    - REPOSITORY_URI=$REPOSITORY_URI
+    
+    # Obteniendo el EXECUTION_ROLE_ARN
+    - >
+      EXECUTION_ROLE_ARN=$(aws iam get-role --role-name ecsTaskExecutionRole
+      --query 'Role.Arn' --output text)
+
+    # Almacenar los valores directamente en variables de entorno
+    - export SUBNET_ID_1=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[0].SubnetId' --output text)
+    - export SUBNET_ID_2=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[1].SubnetId' --output text)
+    - export SG=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-stg' --query 'SecurityGroups[0].GroupId' --output text)
+  
+    # Token CodeArtifact
+    - CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain public-artifacts --domain-owner 548305448673 --query authorizationToken --output text)
+    - export CODEARTIFACT_AUTH_TOKEN
+  
+    # Configurar Yarn para usar el repositorio de CodeArtifact
+    - yarn config set npmRegistryServer "https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"
+    - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAuthToken "$CODEARTIFACT_AUTH_TOKEN"
+    - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAlwaysAuth "true"
+
+    # Movem server i client a l'arrel (primary source)
+    - mv ../01/server .
+    - mv ../02/client .
+    - ls -lah
+    
+  build:
+    commands:
+      - echo "Building the Docker image..."
+      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f Dockerfile -t $REPOSITORY_URI:latest .
+
+      - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      # PUSH IMAGEN AL REPOSITORIO DE ECR
+      - echo "Pushing the Docker image..."
+      - docker push $REPOSITORY_URI:latest
+      - docker push $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
+
+
+  post_build:
+    commands:
+      # Esperar a que el escaneo se complete y obtener los hallazgos
+      #- echo "Esperando el escaneado de la imagen..."
+      #- aws ecr wait image-scan-complete --repository-name neowave-ecr --image-id imageTag=latest
+      #- SCAN_FINDINGS=$(aws ecr describe-image-scan-findings --repository-name neowave-ecr --image-id imageTag=latest)
+
+      # Comprobar si hay hallazgos críticos y fallar si existen
+      - echo "Comprobando si hay hallazgos criticos..."
+
+      # Obtén la última URI de la imagen de Docker subida a ECR.
+      - IMAGE_URI="$REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - echo "Nueva URI de la imagen Docker-> $IMAGE_URI"
+
+      # Reemplaza la URI de la imagen en el archivo de definición de tarea de ECS.
+      # INTENTO DE CAMBIAR LA IMAGE URI
+      - |
+        NEW_CONTAINER_DEFINITION=$(echo '[
+          {
+            "name": "'${CONTAINER_NAME}'",
+            "image": "'${IMAGE_URI}'",
+            "essential": true,
+            "cpu": 1024, 
+            "memory": 2048, 
+            "environment": [
+              {
+                "name": "NODE_ENV",
+                "value": "staging"
+              }
+            ],
+            "portMappings": [
+              {
+                "containerPort": '${CONTAINER_PORT}',
+                "hostPort": '${CONTAINER_PORT}'
+              }
+            ]
+          }
+        ]')
+
+      - |
+        NEW_TASK_DEF=$(aws ecs register-task-definition \
+          --family "NW-stg" \
+          --task-role-arn ${TASK_ROLE_ARN} \
+          --execution-role-arn ${EXECUTION_ROLE_ARN} \
+          --network-mode "awsvpc" \
+          --requires-compatibilities "FARGATE" \
+          --cpu "$FARGATE_CPU" \
+          --memory "$FARGATE_MEMORY" \
+          --ephemeral-storage "{\"sizeInGiB\": $EPHEMERAL_STORAGE}" \
+          --container-definitions "${NEW_CONTAINER_DEFINITION}" \
+          --query 'taskDefinition.taskDefinitionArn' \
+          --output text)
+
+
+      #- source config.env  # Carga las variables de entorno desde config.env
+
+      - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG"  # Opcional, para depuración
+      # Preparar el archivo appspec.yml con la nueva definición de tarea
+      - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" appspec.yml
+      # Passem els outputs de terraform per configurar en quines subnets es poden llançar els contenedors
+      - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
+      - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
+      - sed -i "s|<SG>|$SG|g" appspec.yml
+
+artifacts:
+  files: 
+    - appspec.yml
+  discard-paths: yes
+
+
