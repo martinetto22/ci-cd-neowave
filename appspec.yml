@@ -3,24 +3,23 @@ Resources:
   - TargetService:
       Type: AWS::ECS::Service
       Properties:
-        TaskDefinition: '<TASK_DEFINITION>'
+        TaskDefinition: "<TASK_DEFINITION>"
         LoadBalancerInfo:
-          ContainerName: 'NW-hello-world-container-stg'
+          ContainerName: "NW-hello-world-container-stg"
           ContainerPort: 3000
-        PlatformVersion: 'LATEST'
+        PlatformVersion: "LATEST"
         NetworkConfiguration:
           AwsvpcConfiguration:
-            Subnets: ['<SUBNET_1>', '<SUBNET_2>']
-            SecurityGroups: ['<SG>']
-            AssignPublicIp: 'DISABLED'
+            Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
+            SecurityGroups: ["<SG>"]
+            AssignPublicIp: "DISABLED"
   - LambdaFunction:
       Type: AWS::Lambda::Function
       Properties:
-        FunctionName: 'invalidate_cache_function'
+        FunctionName: "invalidate_cache_function"
         UserParameters:
-          DISTRIBUTION_ID: '<DISTRIBUTION_ID>'
-          REPOSITORY_NAME: 'frontend'
-          COMMIT_ID_OLD: '<COMMIT_ID_OLD>'
-          COMMIT_ID_NEW: '<COMMIT_ID_NEW>'
-          ENVIRONMENT: 'stg'
-
+          DISTRIBUTION_ID: "<DISTRIBUTION_ID>"
+          REPOSITORY_NAME: "frontend"
+          COMMIT_ID_OLD: "<COMMIT_ID_OLD>"
+          COMMIT_ID_NEW: "<COMMIT_ID_NEW>"
+          ENVIRONMENT: "stg"
