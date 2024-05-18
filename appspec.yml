@@ -10,17 +10,19 @@ Resources:
         PlatformVersion: "LATEST"
         NetworkConfiguration:
           AwsvpcConfiguration:
-            Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
-            SecurityGroups: ["<SG>"]
+            Subnets: 
+              - "<SUBNET_1>"
+              - "<SUBNET_2>"
+            SecurityGroups: 
+              - "<SG>"
             AssignPublicIp: "DISABLED"
   - LambdaFunction:
       Type: AWS::Lambda::Function
       Properties:
         FunctionName: "invalidate_cache_function"
-        UserParameters:
+        UserParameters: 
           DISTRIBUTION_ID: "<DISTRIBUTION_ID>"
           REPOSITORY_NAME: "frontend"
           COMMIT_ID_OLD: "<COMMIT_ID_OLD>"
           COMMIT_ID_NEW: "<COMMIT_ID_NEW>"
           ENVIRONMENT: "stg"
-
