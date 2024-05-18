@@ -10,16 +10,13 @@ Resources:
         PlatformVersion: "LATEST"
         NetworkConfiguration:
           AwsvpcConfiguration:
-            Subnets:
-              - "<SUBNET_1>"
-              - "<SUBNET_2>"
-            SecurityGroups:
-              - "<SG>"
+            Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
+            SecurityGroups: ["<SG>"]
             AssignPublicIp: "DISABLED"
   - LambdaFunction:
       Type: AWS::Lambda::Function
       Properties:
-        FunctionName: "invalidate_cache_function"
+        FunctionName: "Update_new_files_CloudFront"
         UserParameters:
           DISTRIBUTION_ID: "<DISTRIBUTION_ID>"
           REPOSITORY_NAME: "frontend"
