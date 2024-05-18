@@ -9,8 +9,25 @@ env:
 
 phases:
 
+  install:
+    runtime-versions:
+      python: 3.8
+    commands:
+      - pip install boto3
+
   pre_build:
     commands:
+    - echo "Obtaining commit IDs"
+    - export COMMIT_ID_OLD=$(aws codecommit get-commit --repository-name ${REPOSITORY_NAME} --commit-id ${CODEBUILD_RESOLVED_SOURCE_VERSION} --query 'commit.parents[0]' --output text)
+    - export COMMIT_ID_NEW=${CODEBUILD_RESOLVED_SOURCE_VERSION}
+    - echo "Old Commit ID -> $COMMIT_ID_OLD"
+    - echo "New Commit ID -> $COMMIT_ID_NEW"
+
+    - echo "Obtaining CloudFront Distribution ID"
+    - export DISTRIBUTION_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Tags.Items[?Key=='Environment' && Value=='stg']].Id | [0]" --output text)
+    - echo "Distribution ID -> $DISTRIBUTION_ID"
+
+
     - echo "Recuperando credenciales de Docker Hub de Secrets Manager..."
     - CREDENTIALS=$(aws secretsmanager get-secret-value --secret-id docker_hub_credentials --query SecretString --output text | jq -r '.')
     - export DOCKER_USERNAME=$(echo $CREDENTIALS | jq -r '.docker_hub_username')
@@ -126,6 +143,9 @@ phases:
       - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
       - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
       - sed -i "s|<SG>|$SG|g" appspec.yml
+      - sed -i "s|<COMMIT_ID_OLD>|${COMMIT_ID_OLD}|g" appspec.yml
+      - sed -i "s|<COMMIT_ID_NEW>|${COMMIT_ID_NEW}|g" appspec.yml
+      - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" appspec.yml
 
 artifacts:
   files: 
