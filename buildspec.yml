@@ -161,14 +161,12 @@ phases:
       - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG, DISTRIBUTION_ID=$DISTRIBUTION_ID, LAST_COMMIT_ID=$LAST_COMMIT_ID, PENULTIMATE_COMMIT_ID=$PENULTIMATE_COMMIT_ID"  # Opcional, para depuración
 
       # Generar el archivo appspec.yml para la fase de despliegue
-      - cp appspec.yml deploy_appspec.yml
       - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" deploy_appspec.yml
       - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" deploy_appspec.yml
       - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" deploy_appspec.yml
       - sed -i "s|<SG>|$SG|g" deploy_appspec.yml
 
       # Generar el archivo appspec.yml para la fase de invalidación de caché
-      - cp appspec.yml invalidate_cache_appspec.yml
       - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" invalidate_cache_appspec.yml
       - sed -i "s|<PENULTIMATE_COMMIT_ID>|${PENULTIMATE_COMMIT_ID}|g" invalidate_cache_appspec.yml
       - sed -i "s|<LAST_COMMIT_ID>|${LAST_COMMIT_ID}|g" invalidate_cache_appspec.yml
