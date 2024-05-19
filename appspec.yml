@@ -13,13 +13,13 @@ Resources:
             Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
             SecurityGroups: ["<SG>"]
             AssignPublicIp: "DISABLED"
-  - LambdaFunction:
-      Type: AWS::Lambda::Function
-      Properties:
-        FunctionName: "Update_new_files_CloudFront"
-        UserParameters:
-          DISTRIBUTION_ID: "<DISTRIBUTION_ID>"
-          REPOSITORY_NAME: "frontend"
-          COMMIT_ID_OLD: "<PENULTIMATE_COMMIT_ID>"
-          COMMIT_ID_NEW: "<LAST_COMMIT_ID>"
-          ENVIRONMENT: "stg"
+  #- LambdaFunction:
+  #    Type: AWS::Lambda::Function
+  #    Properties:
+  #      FunctionName: "Update_new_files_CloudFront"
+  #      UserParameters:
+  #        DISTRIBUTION_ID: "<DISTRIBUTION_ID>"
+  #        REPOSITORY_NAME: "frontend"
+  #        COMMIT_ID_OLD: "<PENULTIMATE_COMMIT_ID>"
+  #        COMMIT_ID_NEW: "<LAST_COMMIT_ID>"
+  #        ENVIRONMENT: "stg"
