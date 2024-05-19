@@ -33,7 +33,7 @@ phases:
     - echo "Obteniendo ID de la distribución de CloudFront etiquetada con Environment=stg"
     - |
       DISTRIBUTION_ID=""
-      for distribution_id in $(aws cloudfront list-distributions --region $REGION --query "DistributionList.Items[*].Id" --output text); do
+      for distribution_id in $(aws cloudfront list-distributions --query "DistributionList.Items[*].Id" --output text); do
         tags=$(aws cloudfront list-tags-for-resource --resource "arn:aws:cloudfront::${AWS_ACCOUNT_ID}:distribution/$distribution_id" --query "Tags.Items[?Key=='Environment' && Value=='stg']" --output text)
         if [ -n "$tags" ]; then
           DISTRIBUTION_ID=$distribution_id
