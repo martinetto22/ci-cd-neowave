@@ -7,6 +7,7 @@ env:
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
     ECS_SERVICE_NAME: "NW-service-stg"
     REPOSITORY_NAME : "frontend"
+    BRANCH_NAME : "staging"
 
 phases:
 
@@ -18,19 +19,16 @@ phases:
 
   pre_build:
     commands:
-    - echo "Obtaining commit IDs"
-    - echo "Resolved Source Version -> ${CODEBUILD_RESOLVED_SOURCE_VERSION}"
-    - |
-      COMMIT_ID_OLD=$(aws codecommit get-commit --repository-name ${REPOSITORY_NAME} --commit-id ${CODEBUILD_RESOLVED_SOURCE_VERSION} --query 'commit.parents[0]' --output text 2>/dev/null)
-      if [ $? -ne 0 ]; then
-        echo "Failed to get the parent commit. Setting COMMIT_ID_OLD to an empty string."
-        COMMIT_ID_OLD=""
-      fi
-      export COMMIT_ID_OLD
+    - echo "Obteniendo el último commit en la rama ${BRANCH_NAME} del repositorio ${REPOSITORY_NAME}"
+    - LAST_COMMIT_ID=$(aws codecommit get-branch --repository-name ${REPOSITORY_NAME} --branch-name ${BRANCH_NAME} --query 'branch.commitId' --output text)
+    - echo "Último commit ID -> $LAST_COMMIT_ID"
 
-    - export COMMIT_ID_NEW=${CODEBUILD_RESOLVED_SOURCE_VERSION}
-    - echo "Old Commit ID -> $COMMIT_ID_OLD"
-    - echo "New Commit ID -> $COMMIT_ID_NEW"
+    - echo "Obteniendo el penúltimo commit en la rama ${BRANCH_NAME} del repositorio ${REPOSITORY_NAME}"
+    - PENULTIMATE_COMMIT_ID=$(aws codecommit get-commit --repository-name ${REPOSITORY_NAME} --commit-id $LAST_COMMIT_ID --region ${REGION} --query 'commit.parents[0]' --output text)
+    - echo "Penúltimo commit ID -> $PENULTIMATE_COMMIT_ID"
+    
+    - export LAST_COMMIT_ID
+    - export PENULTIMATE_COMMIT_ID
 
     - echo "Obtaining CloudFront Distribution ID"
     - export DISTRIBUTION_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Tags.Items[?Key=='Environment' && Value=='stg']].Id | [0]" --output text)
@@ -152,8 +150,8 @@ phases:
       - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
       - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
       - sed -i "s|<SG>|$SG|g" appspec.yml
-      - sed -i "s|<COMMIT_ID_OLD>|${COMMIT_ID_OLD}|g" appspec.yml
-      - sed -i "s|<COMMIT_ID_NEW>|${COMMIT_ID_NEW}|g" appspec.yml
+      - sed -i "s|<PENULTIMATE_COMMIT_ID>|${PENULTIMATE_COMMIT_ID}|g" appspec.yml
+      - sed -i "s|<LAST_COMMIT_ID>|${LAST_COMMIT_ID}|g" appspec.yml
       - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" appspec.yml
 
 artifacts:
