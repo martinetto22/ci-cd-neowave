@@ -161,10 +161,10 @@ phases:
       - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG, DISTRIBUTION_ID=$DISTRIBUTION_ID, LAST_COMMIT_ID=$LAST_COMMIT_ID, PENULTIMATE_COMMIT_ID=$PENULTIMATE_COMMIT_ID"  # Opcional, para depuración
 
       # Generar el archivo appspec.yml para la fase de despliegue
-      - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" deploy_appspec.yml
-      - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" deploy_appspec.yml
-      - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" deploy_appspec.yml
-      - sed -i "s|<SG>|$SG|g" deploy_appspec.yml
+      - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" appspec.yml
+      - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
+      - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
+      - sed -i "s|<SG>|$SG|g" appspec.yml
 
       # Generar el archivo appspec.yml para la fase de invalidación de caché
       - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" invalidate_cache_appspec.yml
@@ -172,21 +172,17 @@ phases:
       - sed -i "s|<LAST_COMMIT_ID>|${LAST_COMMIT_ID}|g" invalidate_cache_appspec.yml
 
       # Mostrar el contenido de los archivos para depuración
-      - echo "Contenido final del archivo deploy_appspec.yml:"
-      - cat deploy_appspec.yml
+      - echo "Contenido final del archivo appspec.yml:"
+      - cat appspec.yml
       - echo "Contenido final del archivo invalidate_cache_appspec.yml:"
       - cat invalidate_cache_appspec.yml
 
 artifacts:
   files:
-    - deploy_appspec.yml
+    - appspec.yml
   discard-paths: yes
 
   secondary-artifacts:
-    deploy_input:
-      files:
-        - deploy_appspec.yml
-      discard-paths: yes
     invalidate_cache_input:
       files:
         - invalidate_cache_appspec.yml
