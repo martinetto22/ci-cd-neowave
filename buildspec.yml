@@ -158,31 +158,40 @@ phases:
           --output text)
 
 
-        # Verificar los valores de las variables
-      -  echo "Task Definition -> ${NEW_TASK_DEF}"
-      -  echo "Subnet 1 -> $SUBNET_ID_1"
-      -  echo "Subnet 2 -> $SUBNET_ID_2"
-      -  echo "Security Group -> $SG"
-      -  echo "Penultimate Commit ID -> ${PENULTIMATE_COMMIT_ID}"
-      -  echo "Last Commit ID -> ${LAST_COMMIT_ID}"
-      -  echo "Distribution ID -> ${DISTRIBUTION_ID}"
+      - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG, DISTRIBUTION_ID=$DISTRIBUTION_ID, LAST_COMMIT_ID=$LAST_COMMIT_ID, PENULTIMATE_COMMIT_ID=$PENULTIMATE_COMMIT_ID"  # Opcional, para depuración
 
-      #- source config.env  # Carga las variables de entorno desde config.env
+      # Generar el archivo appspec.yml para la fase de despliegue
+      - cp appspec.yml deploy_appspec.yml
+      - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" deploy_appspec.yml
+      - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" deploy_appspec.yml
+      - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" deploy_appspec.yml
+      - sed -i "s|<SG>|$SG|g" deploy_appspec.yml
 
-      - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG"  # Opcional, para depuración
-      # Preparar el archivo appspec.yml con la nueva definición de tarea
-      - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" appspec.yml
-      # Passem els outputs de terraform per configurar en quines subnets es poden llançar els contenedors
-      - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
-      - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
-      - sed -i "s|<SG>|$SG|g" appspec.yml
-      - sed -i "s|<PENULTIMATE_COMMIT_ID>|${PENULTIMATE_COMMIT_ID}|g" appspec.yml
-      - sed -i "s|<LAST_COMMIT_ID>|${LAST_COMMIT_ID}|g" appspec.yml
-      - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" appspec.yml
+      # Generar el archivo appspec.yml para la fase de invalidación de caché
+      - cp appspec.yml invalidate_cache_appspec.yml
+      - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" invalidate_cache_appspec.yml
+      - sed -i "s|<PENULTIMATE_COMMIT_ID>|${PENULTIMATE_COMMIT_ID}|g" invalidate_cache_appspec.yml
+      - sed -i "s|<LAST_COMMIT_ID>|${LAST_COMMIT_ID}|g" invalidate_cache_appspec.yml
+
+      # Mostrar el contenido de los archivos para depuración
+      - echo "Contenido final del archivo deploy_appspec.yml:"
+      - cat deploy_appspec.yml
+      - echo "Contenido final del archivo invalidate_cache_appspec.yml:"
+      - cat invalidate_cache_appspec.yml
 
 artifacts:
-  files: 
-    - appspec.yml
+  files:
+    - deploy_appspec.yml
   discard-paths: yes
+
+secondary-artifacts:
+  deploy_output:
+    files:
+      - deploy_appspec.yml
+    discard-paths: yes
+  invalidate_cache_output:
+    files:
+      - invalidate_cache_appspec.yml
+    discard-paths: yes
 
 
