@@ -183,11 +183,11 @@ artifacts:
   discard-paths: yes
 
 secondary-artifacts:
-  deploy_output:
+  deploy_input:
     files:
       - deploy_appspec.yml
     discard-paths: yes
-  invalidate_cache_output:
+  invalidate_cache_input:
     files:
       - invalidate_cache_appspec.yml
     discard-paths: yes
