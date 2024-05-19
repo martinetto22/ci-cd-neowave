@@ -20,6 +20,6 @@ Resources:
         UserParameters:
           DISTRIBUTION_ID: "<DISTRIBUTION_ID>"
           REPOSITORY_NAME: "frontend"
-          COMMIT_ID_OLD: "<COMMIPENULTIMATE_COMMIT_IDT_ID_OLD>"
+          COMMIT_ID_OLD: "<PENULTIMATE_COMMIT_ID>"
           COMMIT_ID_NEW: "<LAST_COMMIT_ID>"
           ENVIRONMENT: "stg"
