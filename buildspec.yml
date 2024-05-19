@@ -188,6 +188,6 @@ artifacts:
       files:
         - invalidate_cache_appspec.yml
       discard-paths: yes
-      name: "invalidate_cache_output"
+      name: "invalidate_cache_input"
 
 
