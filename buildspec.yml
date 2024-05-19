@@ -6,6 +6,7 @@ env:
     CONTAINER_NAME: "NW-hello-world-container-stg"
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
     ECS_SERVICE_NAME: "NW-service-stg"
+    REPOSITORY_NAME : "frontend"
 
 phases:
 
