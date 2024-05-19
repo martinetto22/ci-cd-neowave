@@ -19,7 +19,15 @@ phases:
   pre_build:
     commands:
     - echo "Obtaining commit IDs"
-    - export COMMIT_ID_OLD=$(aws codecommit get-commit --repository-name ${REPOSITORY_NAME} --commit-id ${CODEBUILD_RESOLVED_SOURCE_VERSION} --query 'commit.parents[0]' --output text)
+    - echo "Resolved Source Version -> ${CODEBUILD_RESOLVED_SOURCE_VERSION}"
+    - |
+      COMMIT_ID_OLD=$(aws codecommit get-commit --repository-name ${REPOSITORY_NAME} --commit-id ${CODEBUILD_RESOLVED_SOURCE_VERSION} --query 'commit.parents[0]' --output text 2>/dev/null)
+      if [ $? -ne 0 ]; then
+        echo "Failed to get the parent commit. Setting COMMIT_ID_OLD to an empty string."
+        COMMIT_ID_OLD=""
+      fi
+      export COMMIT_ID_OLD
+
     - export COMMIT_ID_NEW=${CODEBUILD_RESOLVED_SOURCE_VERSION}
     - echo "Old Commit ID -> $COMMIT_ID_OLD"
     - echo "New Commit ID -> $COMMIT_ID_NEW"
