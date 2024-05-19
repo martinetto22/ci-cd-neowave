@@ -30,9 +30,22 @@ phases:
     - export LAST_COMMIT_ID
     - export PENULTIMATE_COMMIT_ID
 
-    - echo "Obtaining CloudFront Distribution ID"
-    - export DISTRIBUTION_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Tags.Items[?Key=='Environment' && Value=='stg']].Id | [0]" --output text)
-    - echo "Distribution ID -> $DISTRIBUTION_ID"
+    - echo "Obteniendo ID de la distribución de CloudFront etiquetada con Environment=stg"
+    - |
+      DISTRIBUTION_ID=""
+      for distribution_id in $(aws cloudfront list-distributions --region $REGION --query "DistributionList.Items[*].Id" --output text); do
+        tags=$(aws cloudfront list-tags-for-resource --resource "arn:aws:cloudfront::${AWS_ACCOUNT_ID}:distribution/$distribution_id" --query "Tags.Items[?Key=='Environment' && Value=='stg']" --output text)
+        if [ -n "$tags" ]; then
+          DISTRIBUTION_ID=$distribution_id
+          break
+        fi
+      done
+      if [ -z "$DISTRIBUTION_ID" ]; then
+        echo "No se encontró ninguna distribución de CloudFront con la etiqueta Environment=stg"
+        exit 1
+      fi
+      echo "ID de la distribución de CloudFront etiquetada: $DISTRIBUTION_ID"
+      export DISTRIBUTION_ID
 
 
     - echo "Recuperando credenciales de Docker Hub de Secrets Manager..."
