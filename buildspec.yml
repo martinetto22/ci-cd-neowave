@@ -158,6 +158,15 @@ phases:
           --output text)
 
 
+        # Verificar los valores de las variables
+      -  echo "Task Definition -> ${NEW_TASK_DEF}"
+      -  echo "Subnet 1 -> $SUBNET_ID_1"
+      -  echo "Subnet 2 -> $SUBNET_ID_2"
+      -  echo "Security Group -> $SG"
+      -  echo "Penultimate Commit ID -> ${PENULTIMATE_COMMIT_ID}"
+      -  echo "Last Commit ID -> ${LAST_COMMIT_ID}"
+      -  echo "Distribution ID -> ${DISTRIBUTION_ID}"
+
       #- source config.env  # Carga las variables de entorno desde config.env
 
       - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG"  # Opcional, para depuración
