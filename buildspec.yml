@@ -167,15 +167,14 @@ phases:
       - sed -i "s|<SG>|$SG|g" appspec.yml
 
       # Generar el archivo appspec.yml para la fase de invalidación de caché
-      - sed -i "s|<DISTRIBUTION_ID>|${DISTRIBUTION_ID}|g" invalidate_cache_appspec.yml
-      - sed -i "s|<PENULTIMATE_COMMIT_ID>|${PENULTIMATE_COMMIT_ID}|g" invalidate_cache_appspec.yml
-      - sed -i "s|<LAST_COMMIT_ID>|${LAST_COMMIT_ID}|g" invalidate_cache_appspec.yml
+      - |
+        echo '{"DISTRIBUTION_ID": "'"$DISTRIBUTION_ID"'", "COMMIT_ID_OLD": "'"$PENULTIMATE_COMMIT_ID"'", "COMMIT_ID_NEW": "'"$LAST_COMMIT_ID"'"}' > invalidate_cache_appspec.json
 
       # Mostrar el contenido de los archivos para depuración
       - echo "Contenido final del archivo appspec.yml:"
       - cat appspec.yml
-      - echo "Contenido final del archivo invalidate_cache_appspec.yml:"
-      - cat invalidate_cache_appspec.yml
+      - echo "Contenido final del archivo invalidate_cache_appspec.json:"
+      - cat invalidate_cache_appspec.json
 
 artifacts:
   files:
@@ -191,7 +190,7 @@ artifacts:
 
     invalidate_cache_input:
       files:
-        - invalidate_cache_appspec.yml
+        - invalidate_cache_appspec.json
       discard-paths: yes
       name: "invalidate_cache_input"
 
