@@ -16,20 +16,10 @@ phases:
       python: 3.8
     commands:
       - pip install boto3
+      - pip install hashlib-json
 
   pre_build:
     commands:
-    - echo "Obteniendo el último commit en la rama ${BRANCH_NAME} del repositorio ${REPOSITORY_NAME}"
-    - LAST_COMMIT_ID=$(aws codecommit get-branch --repository-name ${REPOSITORY_NAME} --branch-name ${BRANCH_NAME} --query 'branch.commitId' --output text)
-    - echo "Último commit ID -> $LAST_COMMIT_ID"
-
-    - echo "Obteniendo el penúltimo commit en la rama ${BRANCH_NAME} del repositorio ${REPOSITORY_NAME}"
-    - PENULTIMATE_COMMIT_ID=$(aws codecommit get-commit --repository-name ${REPOSITORY_NAME} --commit-id $LAST_COMMIT_ID --query 'commit.parents[0]' --output text)
-    - echo "Penúltimo commit ID -> $PENULTIMATE_COMMIT_ID"
-    
-    - export LAST_COMMIT_ID
-    - export PENULTIMATE_COMMIT_ID
-
     - echo "Obteniendo ID de la cuenta AWS"
     - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query "Account" --output text)
     - echo "ID de la cuenta AWS -> $AWS_ACCOUNT_ID"
@@ -103,6 +93,13 @@ phases:
       - docker push $REPOSITORY_URI:latest
       - docker push $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
 
+      # Generar hashes de los archivos compilados
+      - echo "Generando hashes de los archivos compilados..."
+      - >
+        find . -type f -exec sh -c 'sha256sum "$1" | awk "{print \\\"$2\\\" : \\\"\$1\\\"}"' _ {} \; | jq -Rn '
+          (input | split("\n") | map(split(": ")) | map({(.[0]): .[1]}) | add) as $data
+          | {"files": $data}' > invalidate_cache_input.json
+
 
   post_build:
     commands:
@@ -166,10 +163,6 @@ phases:
       - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
       - sed -i "s|<SG>|$SG|g" appspec.yml
 
-      # Generar el archivo appspec.yml para la fase de invalidación de caché
-      - |
-        echo '{"DISTRIBUTION_ID": "'"$DISTRIBUTION_ID"'", "COMMIT_ID_OLD": "'"$PENULTIMATE_COMMIT_ID"'", "COMMIT_ID_NEW": "'"$LAST_COMMIT_ID"'"}' > invalidate_cache_appspec.json
-
       # Mostrar el contenido de los archivos para depuración
       - echo "Contenido final del archivo appspec.yml:"
       - cat appspec.yml
@@ -190,7 +183,7 @@ artifacts:
 
     invalidate_cache_input:
       files:
-        - invalidate_cache_appspec.json
+        - invalidate_cache_appspec.yml
       discard-paths: yes
       name: "invalidate_cache_input"
 
