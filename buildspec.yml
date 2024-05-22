@@ -95,7 +95,7 @@ phases:
       # Generar hashes de los archivos compilados
       - echo "Generando hashes de los archivos compilados..."
       - >
-        find build -type f -exec sh -c 'sha256sum "$1" | sed "s/  /: /"' _ {} \; | jq -Rn '
+        find dist -type f -exec sh -c 'sha256sum "$1" | sed "s/  /: /"' _ {} \; | jq -Rn '
           [inputs | split("\n") | .[] | select(length > 0) | split(": ") | { (.[0]): .[1]}] | add
           | { "files": . }' > invalidate_cache_appspec.json
 
