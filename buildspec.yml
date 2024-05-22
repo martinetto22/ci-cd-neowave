@@ -92,15 +92,20 @@ phases:
       - docker push $REPOSITORY_URI:latest
       - docker push $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
 
-      # Listar todos los archivos y directorios para identificar los archivos compilados
-      - echo "Listando todos los archivos y directorios..."
-      - cd ..
-      - find .
+      # Create a container from the image to access the compiled files
+      - echo "Creating a temporary container to access compiled files..."
+      - docker create --name temp_container $REPOSITORY_URI:latest
+      - docker cp temp_container:/path/to/compiled/files ./compiled_files
+      - docker rm temp_container
 
-      # Generar hashes de los archivos compilados
-      - echo "Generando hashes de los archivos compilados..."
+      # List all files and directories to identify compiled files
+      - echo "Listing all files and directories in compiled_files..."
+      - find ./compiled_files
+
+      # Generate hashes of the compiled files
+      - echo "Generating hashes of the compiled files..."
       - >
-        find dist -type f -exec sh -c 'sha256sum "$1" | sed "s/  /: /"' _ {} \; | jq -Rn '
+        find ./compiled_files -type f -exec sh -c 'sha256sum "$1" | sed "s/  /: /"' _ {} \; | jq -Rn '
           [inputs | split("\n") | .[] | select(length > 0) | split(": ") | { (.[0]): .[1]}] | add
           | { "files": . }' > invalidate_cache_appspec.json
 
