@@ -94,6 +94,7 @@ phases:
 
       # Listar todos los archivos y directorios para identificar los archivos compilados
       - echo "Listando todos los archivos y directorios..."
+      - cd ..
       - find .
 
       # Generar hashes de los archivos compilados
