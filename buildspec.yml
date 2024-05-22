@@ -16,7 +16,6 @@ phases:
       python: 3.8
     commands:
       - pip install boto3
-      - pip install hashlib-json
 
   pre_build:
     commands:
@@ -96,9 +95,9 @@ phases:
       # Generar hashes de los archivos compilados
       - echo "Generando hashes de los archivos compilados..."
       - >
-        find . -type f -exec sh -c 'sha256sum "$1" | awk "{print \\\"$2\\\" : \\\"\$1\\\"}"' _ {} \; | jq -Rn '
-          (input | split("\n") | map(split(": ")) | map({(.[0]): .[1]}) | add) as $data
-          | {"files": $data}' > invalidate_cache_input.json
+        find . -type f -exec sh -c 'sha256sum "$1" | awk "{print \\"$2\\": \\"$1\\"}"' _ {} \; | jq -Rn '
+          [inputs | split("\n") | .[] | select(length > 0) | split(": ") | { (.[0]): .[1]}] | add
+          | { "files": . }' > invalidate_cache_input.json
 
 
   post_build:
