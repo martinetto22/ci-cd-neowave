@@ -95,7 +95,7 @@ phases:
       # Create a container from the image to access the compiled files
       - echo "Creating a temporary container to access compiled files..."
       - docker create --name temp_container $REPOSITORY_URI:latest
-      - docker cp temp_container:/path/to/compiled/files ./compiled_files
+      - docker cp temp_container:/app/dist ./compiled_files
       - docker rm temp_container
 
       # List all files and directories to identify compiled files
