@@ -92,6 +92,10 @@ phases:
       - docker push $REPOSITORY_URI:latest
       - docker push $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
 
+      # Listar todos los archivos y directorios para identificar los archivos compilados
+      - echo "Listando todos los archivos y directorios..."
+      - find .
+
       # Generar hashes de los archivos compilados
       - echo "Generando hashes de los archivos compilados..."
       - >
