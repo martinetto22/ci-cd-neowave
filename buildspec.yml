@@ -194,7 +194,7 @@ artifacts:
 
     invalidate_cache_input:
       files:
-        - invalidate_cache_appspec.yml
+        - invalidate_cache_appspec.json
       discard-paths: yes
       name: "invalidate_cache_input"
 
