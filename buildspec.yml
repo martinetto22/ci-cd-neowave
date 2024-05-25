@@ -6,7 +6,6 @@ env:
     CONTAINER_NAME: "NW-hello-world-container-stg"
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
     ECS_SERVICE_NAME: "NW-service-stg"
-    REPOSITORY_NAME : "frontend"
     BRANCH_NAME : "staging"
 
 phases:
@@ -102,15 +101,6 @@ phases:
       - echo "Listing all files and directories in compiled_files..."
       - find ./compiled_files
 
-      # Generate hashes of the compiled files
-      - echo "Generating hashes of the compiled files..."
-      - >
-        find ./compiled_files -type f -exec sh -c 'sha256sum "$1" | sed "s/  /: /"' _ {} \; | jq -Rn '
-          [inputs | split("\n") | .[] | select(length > 0) | split(": ") | { (.[0]): .[1]}] | add
-          | { "files": . }' > invalidate_cache_appspec.json
-
-      - cat invalidate_cache_appspec.json
-
 
   post_build:
     commands:
@@ -166,7 +156,7 @@ phases:
           --output text)
 
 
-      - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG, DISTRIBUTION_ID=$DISTRIBUTION_ID, LAST_COMMIT_ID=$LAST_COMMIT_ID, PENULTIMATE_COMMIT_ID=$PENULTIMATE_COMMIT_ID"  # Opcional, para depuración
+      - echo "Variables cargadas ----> SUBNET_ID_1=$SUBNET_ID_1, SUBNET_ID_2=$SUBNET_ID_2, SG=$SG, DISTRIBUTION_ID=$DISTRIBUTION_ID"  # Opcional, para depuración
 
       # Generar el archivo appspec.yml para la fase de despliegue
       - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" appspec.yml
@@ -177,25 +167,12 @@ phases:
       # Mostrar el contenido de los archivos para depuración
       - echo "Contenido final del archivo appspec.yml:"
       - cat appspec.yml
-      - echo "Contenido final del archivo invalidate_cache_appspec.json:"
-      - cat invalidate_cache_appspec.json
 
 artifacts:
   files:
     - appspec.yml
   discard-paths: yes
-  
-  secondary-artifacts:
-    build_output:
-      files:
-        - appspec.yml
-      discard-paths: yes
-      name: "build_output"
 
-    invalidate_cache_input:
-      files:
-        - invalidate_cache_appspec.json
-      discard-paths: yes
-      name: "invalidate_cache_input"
+
 
 
