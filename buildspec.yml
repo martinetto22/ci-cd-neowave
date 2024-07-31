@@ -58,8 +58,9 @@ phases:
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAlwaysAuth "true"
 
     # Movem server i client a l'arrel (primary source)
-    #- mv ../01/server .
-    #- mv ../02/client .
+    - ls -lah
+    - mv ../01/server .
+    - mv ../02/client .
     - ls -lah
     
   build:
