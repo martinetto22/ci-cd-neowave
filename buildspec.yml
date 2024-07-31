@@ -59,8 +59,10 @@ phases:
 
     # Movem server i client a l'arrel (primary source)
     - ls -lah ../01
-    - mv ../01/server .
-    - mv ../02/client .
+    #- mv ../01/server .
+    #- mv ../02/client .
+    - mv ../01/* ./server/
+    - mv ../02/* ./client/
     - ls -lah
     
   build:
