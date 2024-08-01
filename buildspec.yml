@@ -15,6 +15,8 @@ phases:
       python: 3.8
     commands:
       - pip install boto3
+      - apt-get update
+      - apt-get install -y jq
 
   pre_build:
     commands:
@@ -37,6 +39,16 @@ phases:
     # Autenticación en AWS Docker
     - aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin $REPOSITORY_URI
     - REPOSITORY_URI=$REPOSITORY_URI
+
+    # Definim variables entorn
+    - echo "Obteniendo variables de entorno de Secrets Manager..."
+    - export NODE_ENV=$(aws secretsmanager get-secret-value --secret-id NODE_ENV --query SecretString --output text | jq -r '.NODE_ENV')
+    - export PORT=$(aws secretsmanager get-secret-value --secret-id PORT --query SecretString --output text | jq -r '.PORT')
+    - export MONGODB_CNN=$(aws secretsmanager get-secret-value --secret-id MONGODB_CNN --query SecretString --output text | jq -r '.MONGODB_CNN')
+    - export FRED_API_KEY=$(aws secretsmanager get-secret-value --secret-id FRED_API_KEY --query SecretString --output text | jq -r '.FRED_API_KEY')
+    - export FMP_API_KEY=$(aws secretsmanager get-secret-value --secret-id FMP_API_KEY --query SecretString --output text | jq -r '.FMP_API_KEY')
+    - export SECRETORPRIVATEKEY=$(aws secretsmanager get-secret-value --secret-id SECRETORPRIVATEKEY --query SecretString --output text | jq -r '.SECRETORPRIVATEKEY')
+
     
     # Obteniendo el EXECUTION_ROLE_ARN
     - >
@@ -57,20 +69,11 @@ phases:
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAuthToken "$CODEARTIFACT_AUTH_TOKEN"
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAlwaysAuth "true"
 
-    # Movem server i client a l'arrel (primary source)
     # Crear los directorios server y client
     - mkdir -p ./server
     - mkdir -p ./client
-    # Mover el contenido de ../01 a ./server
     - mv ../01/* ./server/
-    # Mover el contenido de ../02 a ./client
     - mv ../02/* ./client/
-
-
-    #- ls -lah ../01
-    #- mv ../01/server .
-    #- mv ../02/client .
-    #- ls -lah
     
   build:
     commands:
@@ -121,7 +124,27 @@ phases:
             "environment": [
               {
                 "name": "NODE_ENV",
-                "value": "staging"
+                "value": "'${NODE_ENV}'"
+              },
+              {
+                "name": "PORT",
+                "value": "'${PORT}'"
+              },
+              {
+                "name": "MONGODB_CNN",
+                "value": "'${MONGODB_CNN}'"
+              },
+              {
+                "name": "FRED_API_KEY",
+                "value": "'${FRED_API_KEY}'"
+              },
+              {
+                "name": "FMP_API_KEY",
+                "value": "'${FMP_API_KEY}'"
+              },
+              {
+                "name": "SECRETORPRIVATEKEY",
+                "value": "'${SECRETORPRIVATEKEY}'"
               }
             ],
             "portMappings": [
