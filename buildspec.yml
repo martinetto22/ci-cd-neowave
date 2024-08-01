@@ -15,7 +15,7 @@ phases:
       python: 3.8
     commands:
       - pip install boto3
-      - apt-get update
+      #- apt-get update
       - apt-get install -y jq
 
   pre_build:
