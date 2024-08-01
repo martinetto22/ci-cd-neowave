@@ -58,12 +58,19 @@ phases:
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAlwaysAuth "true"
 
     # Movem server i client a l'arrel (primary source)
-    - ls -lah ../01
+    # Crear los directorios server y client
+    - mkdir -p ./server
+    - mkdir -p ./client
+    # Mover el contenido de ../01 a ./server
+    - mv ../01/* ./server/
+    # Mover el contenido de ../02 a ./client
+    - mv ../02/* ./client/
+
+
+    #- ls -lah ../01
     #- mv ../01/server .
     #- mv ../02/client .
-    - mv ../01/* ./server/
-    - mv ../02/* ./client/
-    - ls -lah
+    #- ls -lah
     
   build:
     commands:
