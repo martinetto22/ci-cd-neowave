@@ -42,12 +42,13 @@ phases:
 
     # Definim variables entorn
     - echo "Obteniendo variables de entorno de Secrets Manager..."
-    - export NODE_ENV=$(aws secretsmanager get-secret-value --secret-id environment --query SecretString --output text | jq -r '.')
-    - export PORT=$(aws secretsmanager get-secret-value --secret-id node_port --query SecretString --output text | jq -r '.')
-    - export MONGODB_CNN=$(aws secretsmanager get-secret-value --secret-id mongodb_cnn --query SecretString --output text | jq -r '.')
-    - export FRED_API_KEY=$(aws secretsmanager get-secret-value --secret-id fred_api_key --query SecretString --output text | jq -r '.')
-    - export FMP_API_KEY=$(aws secretsmanager get-secret-value --secret-id fmp_api_key --query SecretString --output text | jq -r '.')
-    - export SECRETORPRIVATEKEY=$(aws secretsmanager get-secret-value --secret-id secretorprivatekey --query SecretString --output text | jq -r '.')
+    - ENVIRONMENT=$(aws secretsmanager get-secret-value --secret-id staging_environment --query SecretString --output text | jq -r '.')
+    - export NODE_ENV=$(echo $ENVIRONMENT | jq -r '.node_env')
+    - export PORT=$(echo $ENVIRONMENT | jq -r '.port')  # Usando la nueva clave 'token'
+    - export MONGODB_CNN=$(echo $ENVIRONMENT | jq -r '.mongodb_cnn')
+    - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')  # Usando la nueva clave 'token'
+    - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
+    - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')  # Usando la nueva clave 'token'
 
     # Verificar que las variables de entorno están configuradas correctamente
     - echo "NODE_ENV=$NODE_ENV"
