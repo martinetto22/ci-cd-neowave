@@ -49,6 +49,14 @@ phases:
     - export FMP_API_KEY=$(aws secretsmanager get-secret-value --secret-id FMP_API_KEY --query SecretString --output text | jq -r '.FMP_API_KEY')
     - export SECRETORPRIVATEKEY=$(aws secretsmanager get-secret-value --secret-id SECRETORPRIVATEKEY --query SecretString --output text | jq -r '.SECRETORPRIVATEKEY')
 
+    # Verificar que las variables de entorno están configuradas correctamente
+    - echo "NODE_ENV=$NODE_ENV"
+    - echo "PORT=$PORT"
+    - echo "MONGODB_CNN=$MONGODB_CNN"
+    - echo "FRED_API_KEY=$FRED_API_KEY"
+    - echo "FMP_API_KEY=$FMP_API_KEY"
+    - echo "SECRETORPRIVATEKEY=$SECRETORPRIVATEKEY"
+
     
     # Obteniendo el EXECUTION_ROLE_ARN
     - >
