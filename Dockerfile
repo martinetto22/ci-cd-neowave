@@ -59,7 +59,3 @@ WORKDIR server/ .
 
 # Comando para iniciar la aplicación
 CMD ["yarn", "start"]
-
-# TO SOLVE THE ERROR (repeticions per l'error del pipeline...)
-
-

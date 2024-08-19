@@ -7,6 +7,10 @@ env:
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
     ECS_SERVICE_NAME: "NW-service-stg"
     BRANCH_NAME : "staging"
+    RABBITMQ_CONTAINER_NAME: "rabbitmq-container-stg"
+    CELERY_CONTAINER_NAME: "celery-container-stg"
+    NEOWAVE: "staging"
+
 
 phases:
 
@@ -15,8 +19,8 @@ phases:
       python: 3.8
     commands:
       - pip install boto3
-      #- apt-get update
       - apt-get install -y jq
+      - apt-get install -y git
 
   pre_build:
     commands:
@@ -24,41 +28,34 @@ phases:
     - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query "Account" --output text)
     - echo "ID de la cuenta AWS -> $AWS_ACCOUNT_ID"
 
+    # Docker hub
     - echo "Recuperando credenciales de Docker Hub de Secrets Manager..."
     - CREDENTIALS=$(aws secretsmanager get-secret-value --secret-id docker_hub_credentials --query SecretString --output text | jq -r '.')
     - export DOCKER_USERNAME=$(echo $CREDENTIALS | jq -r '.docker_hub_username')
-    - export DOCKER_TOKEN=$(echo $CREDENTIALS | jq -r '.docker_hub_token')  # Usando la nueva clave 'token'
-
-    - echo "CREDS"
-    - echo $DOCKER_TOKEN
-    - echo $DOCKER_USERNAME
+    - export DOCKER_TOKEN=$(echo $CREDENTIALS | jq -r '.docker_hub_token')
 
     - echo "Autenticando en Docker Hub con PAT..."
     - echo $DOCKER_TOKEN | docker login --username $DOCKER_USERNAME --password-stdin
 
-    # Autenticación en AWS Docker
-    - aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin $REPOSITORY_URI
+    # Autenticación en AWS Docker (ECR)
     - REPOSITORY_URI=$REPOSITORY_URI
+    - aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin $REPOSITORY_URI
 
     # Definim variables entorn
     - echo "Obteniendo variables de entorno de Secrets Manager..."
     - ENVIRONMENT=$(aws secretsmanager get-secret-value --secret-id staging_environment --query SecretString --output text | jq -r '.')
     - export NODE_ENV=$(echo $ENVIRONMENT | jq -r '.node_env')
-    - export PORT=$(echo $ENVIRONMENT | jq -r '.port')  # Usando la nueva clave 'token'
+    - export PORT=$(echo $ENVIRONMENT | jq -r '.port') 
     - export MONGODB_CNN=$(echo $ENVIRONMENT | jq -r '.mongodb_cnn')
-    - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')  # Usando la nueva clave 'token'
+    - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
-    - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')  # Usando la nueva clave 'token'
+    - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
+    - export CELERY_BROKER_URL="pyamqp://guest@${RABBITMQ_CONTAINER_NAME}//"
 
-    # Verificar que las variables de entorno están configuradas correctamente
-    - echo "NODE_ENV=$NODE_ENV"
-    - echo "PORT=$PORT"
-    - echo "MONGODB_CNN=$MONGODB_CNN"
-    - echo "FRED_API_KEY=$FRED_API_KEY"
-    - echo "FMP_API_KEY=$FMP_API_KEY"
-    - echo "SECRETORPRIVATEKEY=$SECRETORPRIVATEKEY"
-
-    
+      # Variables de entorno adicionales para Celery
+    - export NEOWAVE="pro"
+    - export CELERY_COMMAND="celery -A celery_app worker --loglevel=info -Q tasks_queue"
+   
     # Obteniendo el EXECUTION_ROLE_ARN
     - >
       EXECUTION_ROLE_ARN=$(aws iam get-role --role-name ecsTaskExecutionRole
@@ -81,23 +78,41 @@ phases:
     # Crear los directorios server y client
     - mkdir -p ./server
     - mkdir -p ./client
+    - mkdir -p ./celery
     - mv ../01/* ./server/
     - mv ../02/* ./client/
+    - mv ../03/* ./celery/
     
   build:
     commands:
-      - echo "Building the Docker image..."
-      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f Dockerfile -t $REPOSITORY_URI:latest .
+      - echo "Building the Docker image for the server..."
+      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f ./server/Dockerfile -t $REPOSITORY_URI:server-latest ./server
 
-      - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
-      # PUSH IMAGEN AL REPOSITORIO DE ECR
-      - echo "Pushing the Docker image..."
-      - docker push $REPOSITORY_URI:latest
-      - docker push $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - echo "Tagging the server image..."
+      - docker tag $REPOSITORY_URI:server-latest $REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION
 
-      # Create a container from the image to access the compiled files
+      - echo "Pushing the server Docker image..."
+      - docker push $REPOSITORY_URI:server-latest
+      - docker push $REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION
+
+      - echo "Building the Docker image for Celery..."
+      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f ./celery/Dockerfile -t $REPOSITORY_URI:celery-latest ./celery
+
+      - echo "Tagging the Celery image..."
+      - docker tag $REPOSITORY_URI:celery-latest $REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION
+
+      - echo "Pushing the Celery Docker image..."
+      - docker push $REPOSITORY_URI:celery-latest
+      - docker push $REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION
+
+      - echo "Tagging the RabbitMQ image from Docker Hub..."
+      - docker pull rabbitmq:latest
+      - docker tag rabbitmq:latest $REPOSITORY_URI:rabbitmq-latest
+      - docker push $REPOSITORY_URI:rabbitmq-latest
+
+      # Create a container from the server image to access the compiled files
       - echo "Creating a temporary container to access compiled files..."
-      - docker create --name temp_container $REPOSITORY_URI:latest
+      - docker create --name temp_container $REPOSITORY_URI:server-latest
       - docker cp temp_container:/app/server/client ./compiled_files
       - docker rm temp_container
 
@@ -114,11 +129,15 @@ phases:
       #- SCAN_FINDINGS=$(aws ecr describe-image-scan-findings --repository-name neowave-ecr --image-id imageTag=latest)
 
       # Comprobar si hay hallazgos críticos y fallar si existen
-      - echo "Comprobando si hay hallazgos criticos..."
+      #- echo "Comprobando si hay hallazgos criticos..."
 
-      # Obtén la última URI de la imagen de Docker subida a ECR.
-      - IMAGE_URI="$REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION"
-      - echo "Nueva URI de la imagen Docker-> $IMAGE_URI"
+      # Obtener la última URI de la imagen de Docker subida a ECR para el servidor web.
+      - SERVER_IMAGE_URI="$REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - echo "Nueva URI de la imagen Docker para el servidor -> $SERVER_IMAGE_URI"
+
+      # Obtener la última URI de la imagen de Docker subida a ECR para Celery.
+      - CELERY_IMAGE_URI="$REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - echo "Nueva URI de la imagen Docker para Celery -> $CELERY_IMAGE_URI"
 
       # Reemplaza la URI de la imagen en el archivo de definición de tarea de ECS.
       # INTENTO DE CAMBIAR LA IMAGE URI
@@ -126,7 +145,7 @@ phases:
         NEW_CONTAINER_DEFINITION=$(echo '[
           {
             "name": "'${CONTAINER_NAME}'",
-            "image": "'${IMAGE_URI}'",
+            "image": "'${SERVER_IMAGE_URI}'",
             "essential": true,
             "cpu": 1024, 
             "memory": 2048, 
@@ -165,6 +184,35 @@ phases:
           }
         ]')
 
+      #  Crear la definición de contenedor para Celery
+      - |
+        CELERY_CONTAINER_DEFINITION=$(echo '[
+          {
+            "name": "'${CELERY_CONTAINER_NAME}'",
+            "image": "'${CELERY_IMAGE_URI}'",
+            "essential": true,
+            "cpu": 1024, 
+            "memory": 2048, 
+            "environment": [
+              {
+                "name": "CELERY_BROKER_URL",
+                "value": "'${CELERY_BROKER_URL}'"
+              },
+              {
+                "name": "NEOWAVE",
+                "value": "'${NEOWAVE}'"
+              }
+            ],
+            "command": [
+              "'${CELERY_COMMAND}'"
+            ]
+          }
+        ]')
+
+      # Combinar las definiciones de contenedor
+      - CONTAINER_DEFINITIONS=$(echo $SERVER_CONTAINER_DEFINITION $CELERY_CONTAINER_DEFINITION | jq -s 'add')
+
+
       - |
         NEW_TASK_DEF=$(aws ecs register-task-definition \
           --family "NW-stg" \
@@ -175,7 +223,7 @@ phases:
           --cpu "$FARGATE_CPU" \
           --memory "$FARGATE_MEMORY" \
           --ephemeral-storage "{\"sizeInGiB\": $EPHEMERAL_STORAGE}" \
-          --container-definitions "${NEW_CONTAINER_DEFINITION}" \
+          --container-definitions "${CONTAINER_DEFINITIONS}" \
           --query 'taskDefinition.taskDefinitionArn' \
           --output text)
 
