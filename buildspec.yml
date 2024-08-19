@@ -52,6 +52,14 @@ phases:
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
     - export CELERY_BROKER_URL="pyamqp://guest@rabbitmq-stg:5672//"
 
+    # Verificar que las variables de entorno están configuradas correctamente
+    - echo "NODE_ENV=$NODE_ENV"
+    - echo "PORT=$PORT"
+    - echo "MONGODB_CNN=$MONGODB_CNN"
+    - echo "FRED_API_KEY=$FRED_API_KEY"
+    - echo "FMP_API_KEY=$FMP_API_KEY"
+    - echo "SECRETORPRIVATEKEY=$SECRETORPRIVATEKEY"
+
       # Variables de entorno adicionales para Celery
     - export NEOWAVE="pro"
     - export CELERY_COMMAND="celery -A celery_app worker --loglevel=info -Q tasks_queue"
