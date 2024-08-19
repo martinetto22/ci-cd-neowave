@@ -150,7 +150,7 @@ phases:
       # Reemplaza la URI de la imagen en el archivo de definición de tarea de ECS.
       # INTENTO DE CAMBIAR LA IMAGE URI
       - |
-        NEW_CONTAINER_DEFINITION=$(echo '[
+        SERVER_CONTAINER_DEFINITION=$(echo '[
           {
             "name": "'${CONTAINER_NAME}'",
             "image": "'${SERVER_IMAGE_URI}'",
