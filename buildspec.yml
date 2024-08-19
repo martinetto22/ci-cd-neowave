@@ -86,7 +86,7 @@ phases:
   build:
     commands:
       - echo "Building the Docker image for the server..."
-      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f ./server/Dockerfile -t $REPOSITORY_URI:server-latest ./server
+      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f Dockerfile -t $REPOSITORY_URI:server-latest .
 
       - echo "Tagging the server image..."
       - docker tag $REPOSITORY_URI:server-latest $REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION
