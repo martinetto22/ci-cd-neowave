@@ -155,7 +155,7 @@ phases:
             "name": "'${CONTAINER_NAME}'",
             "image": "'${SERVER_IMAGE_URI}'",
             "essential": true,
-            "cpu": 1024, 
+            "cpu": 256, 
             "memory": 2048, 
             "environment": [
               {
@@ -199,7 +199,7 @@ phases:
             "name": "'${CELERY_CONTAINER_NAME}'",
             "image": "'${CELERY_IMAGE_URI}'",
             "essential": true,
-            "cpu": 1024, 
+            "cpu": 256, 
             "memory": 2048, 
             "environment": [
               {
