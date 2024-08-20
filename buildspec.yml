@@ -62,7 +62,6 @@ phases:
 
       # Variables de entorno adicionales para Celery
     - export NEOWAVE="pro"
-    - export CELERY_COMMAND="celery -A celery_app worker --loglevel=info -Q tasks_queue"
    
     # Obteniendo el EXECUTION_ROLE_ARN
     - >
@@ -114,7 +113,7 @@ phases:
   build:
     commands:
       - echo "Building the Docker image for the server..."
-      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f ./server/Dockerfile -t $REPOSITORY_URI:server-latest .
+      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f Dockerfile -t $REPOSITORY_URI:server-latest .
 
       - echo "Tagging the server image..."
       - docker tag $REPOSITORY_URI:server-latest $REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION
@@ -137,6 +136,20 @@ phases:
       - docker pull rabbitmq:latest
       - docker tag rabbitmq:latest $REPOSITORY_URI:rabbitmq-latest
       - docker push $REPOSITORY_URI:rabbitmq-latest
+
+
+
+      # Print environment variables for each container
+      - echo "Printing environment variables for the server container..."
+      - docker run --rm $REPOSITORY_URI:server-latest printenv
+
+      - echo "Printing environment variables for the Celery container..."
+      - docker run --rm $REPOSITORY_URI:celery-latest printenv
+
+      - echo "Printing environment variables for the RabbitMQ container..."
+      - docker run --rm $REPOSITORY_URI:rabbitmq-latest printenv
+
+
 
       # Create a container from the server image to access the compiled files
       - echo "Creating a temporary container to access compiled files..."
@@ -235,9 +248,6 @@ phases:
                 "value": "/app/client:$PATH"
               }
             ],
-            "command": [
-              "'${CELERY_COMMAND}'"
-            ]
           }
         ]')
 
