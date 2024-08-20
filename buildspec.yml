@@ -138,19 +138,6 @@ phases:
       - docker push $REPOSITORY_URI:rabbitmq-latest
 
 
-
-      # Print environment variables for each container
-      - echo "Printing environment variables for the server container..."
-      - docker run --rm $REPOSITORY_URI:server-latest printenv
-
-      - echo "Printing environment variables for the Celery container..."
-      - docker run --rm $REPOSITORY_URI:celery-latest printenv
-
-      - echo "Printing environment variables for the RabbitMQ container..."
-      - docker run --rm $REPOSITORY_URI:rabbitmq-latest printenv
-
-
-
       # Create a container from the server image to access the compiled files
       - echo "Creating a temporary container to access compiled files..."
       - docker create --name temp_container $REPOSITORY_URI:server-latest
@@ -250,6 +237,17 @@ phases:
             ]
           }
         ]')
+
+      # Verificar las variables de entorno en el contenedor del servidor
+      - echo "Verificando las variables de entorno en el contenedor del servidor..."
+      - docker run --rm $SERVER_IMAGE_URI printenv
+
+      # Verificar las variables de entorno en el contenedor de Celery
+      - echo "Verificando las variables de entorno en el contenedor de Celery..."
+      - docker run --rm $CELERY_IMAGE_URI printenv
+
+
+
 
       # Combinar las definiciones de contenedor
       - CONTAINER_DEFINITIONS=$(echo $SERVER_CONTAINER_DEFINITION $CELERY_CONTAINER_DEFINITION | jq -s 'add')
