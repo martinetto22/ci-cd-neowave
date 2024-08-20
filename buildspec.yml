@@ -209,6 +209,10 @@ phases:
               {
                 "name": "NEOWAVE",
                 "value": "'${NEOWAVE}'"
+              },
+              {
+                "name": "PATH",
+                "value": "/app/client:$PATH"
               }
             ],
             "command": [
