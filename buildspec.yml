@@ -159,6 +159,11 @@ phases:
       - CELERY_IMAGE_URI="$REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION"
       - echo "Nueva URI de la imagen Docker para Celery -> $CELERY_IMAGE_URI"
 
+      # Obtener la última URI de la imagen de Docker subida a ECR para RabbitMQ.
+      - RABBITMQ_IMAGE_URI="$REPOSITORY_URI:rabbitmq-latest"
+      - echo "Nueva URI de la imagen Docker para RabbitMQ -> $RABBITMQ_IMAGE_URI"
+
+
       # Reemplaza la URI de la imagen en el archivo de definición de tarea de ECS.
       # INTENTO DE CAMBIAR LA IMAGE URI
       - |
@@ -226,10 +231,42 @@ phases:
           }
         ]')
 
+      # Crear la definición de contenedor para RabbitMQ
+      - |
+        RABBITMQ_CONTAINER_DEFINITION=$(echo '[
+          {
+            "name": "'${RABBITMQ_CONTAINER_NAME}'",
+            "image": "'${RABBITMQ_IMAGE_URI}'",
+            "essential": true,
+            "cpu": 256, 
+            "memory": 1024, 
+            "environment": [
+              {
+                "name": "RABBITMQ_DEFAULT_USER",
+                "value": "guest"
+              },
+              {
+                "name": "RABBITMQ_DEFAULT_PASS",
+                "value": "guest"
+              }
+            ],
+            "portMappings": [
+              {
+                "containerPort": 5672,
+                "hostPort": 5672
+              },
+              {
+                "containerPort": 15672,
+                "hostPort": 15672
+              }
+            ]
+          }
+        ]')
+
 
 
       # Combinar las definiciones de contenedor
-      - CONTAINER_DEFINITIONS=$(echo $SERVER_CONTAINER_DEFINITION $CELERY_CONTAINER_DEFINITION | jq -s 'add')
+      - CONTAINER_DEFINITIONS=$(echo $SERVER_CONTAINER_DEFINITION $CELERY_CONTAINER_DEFINITION $RABBITMQ_CONTAINER_DEFINITION | jq -s 'add')
 
 
       - |
