@@ -247,7 +247,7 @@ phases:
                 "name": "PATH",
                 "value": "/app/client:$PATH"
               }
-            ],
+            ]
           }
         ]')
 
