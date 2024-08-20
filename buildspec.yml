@@ -52,16 +52,8 @@ phases:
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
     - export CELERY_BROKER_URL="pyamqp://guest@rabbitmq-stg:5672//"
 
-    # Verificar que las variables de entorno están configuradas correctamente
-    - echo "NODE_ENV=$NODE_ENV"
-    - echo "PORT=$PORT"
-    - echo "MONGODB_CNN=$MONGODB_CNN"
-    - echo "FRED_API_KEY=$FRED_API_KEY"
-    - echo "FMP_API_KEY=$FMP_API_KEY"
-    - echo "SECRETORPRIVATEKEY=$SECRETORPRIVATEKEY"
-
       # Variables de entorno adicionales para Celery
-    - export NEOWAVE="pro"
+    - export NEOWAVE="stg"
    
     # Obteniendo el EXECUTION_ROLE_ARN
     - >
@@ -229,23 +221,10 @@ phases:
               {
                 "name": "NEOWAVE",
                 "value": "'${NEOWAVE}'"
-              },
-              {
-                "name": "PATH",
-                "value": "/app/client:$PATH"
               }
             ]
           }
         ]')
-
-      # Verificar las variables de entorno en el contenedor del servidor
-      - echo "Verificando las variables de entorno en el contenedor del servidor..."
-      - docker run --rm $SERVER_IMAGE_URI printenv
-
-      # Verificar las variables de entorno en el contenedor de Celery
-      - echo "Verificando las variables de entorno en el contenedor de Celery..."
-      - docker run --rm $CELERY_IMAGE_URI printenv
-
 
 
 
