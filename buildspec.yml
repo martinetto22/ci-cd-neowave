@@ -83,6 +83,16 @@ phases:
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAuthToken "$CODEARTIFACT_AUTH_TOKEN"
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAlwaysAuth "true"
 
+
+    - echo "Contenido del directorio 01:"
+    - ls -l ../01/
+
+    - echo "Contenido del directorio 02:"
+    - ls -l ../02/
+
+    - echo "Contenido del directorio 03:"
+    - ls -l ../03/
+
     # Crear los directorios server y client
     - mkdir -p ./server
     - mkdir -p ./client
@@ -90,11 +100,21 @@ phases:
     - mv ../01/* ./server/
     - mv ../02/* ./client/
     - mv ../03/* ./celery/
+
+    # Verificar el contenido de los directorios server, client, y celery después de mover los archivos
+    - echo "Contenido del directorio server:"
+    - ls -l ./server/
+
+    - echo "Contenido del directorio client:"
+    - ls -l ./client/
+
+    - echo "Contenido del directorio celery:"
+    - ls -l ./celery/
     
   build:
     commands:
       - echo "Building the Docker image for the server..."
-      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f Dockerfile -t $REPOSITORY_URI:server-latest .
+      - docker build --build-arg CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN --no-cache -f ./server/Dockerfile -t $REPOSITORY_URI:server-latest .
 
       - echo "Tagging the server image..."
       - docker tag $REPOSITORY_URI:server-latest $REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION
