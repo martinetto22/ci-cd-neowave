@@ -172,7 +172,7 @@ phases:
             "name": "'${CONTAINER_NAME}'",
             "image": "'${SERVER_IMAGE_URI}'",
             "essential": true,
-            "cpu": 256, 
+            "cpu": 512, 
             "memory": 2048, 
             "environment": [
               {
@@ -216,7 +216,7 @@ phases:
             "name": "'${CELERY_CONTAINER_NAME}'",
             "image": "'${CELERY_IMAGE_URI}'",
             "essential": true,
-            "cpu": 256, 
+            "cpu": 512, 
             "memory": 2048, 
             "environment": [
               {
@@ -238,7 +238,7 @@ phases:
             "name": "'${RABBITMQ_CONTAINER_NAME}'",
             "image": "'${RABBITMQ_IMAGE_URI}'",
             "essential": true,
-            "cpu": 256, 
+            "cpu": 512, 
             "memory": 1024, 
             "environment": [
               {
