@@ -7,8 +7,8 @@ env:
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
     ECS_SERVICE_NAME: "NW-service-stg"
     BRANCH_NAME : "staging"
-    RABBITMQ_CONTAINER_NAME: "rabbitmq-container-stg"
-    CELERY_CONTAINER_NAME: "celery-container-stg"
+    RABBITMQ_CONTAINER_NAME: "rabbitmq-stg"
+    CELERY_CONTAINER_NAME: "celery_worker-stg"
     NEOWAVE: "staging"
 
 
