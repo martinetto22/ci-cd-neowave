@@ -152,15 +152,15 @@ phases:
       #- echo "Comprobando si hay hallazgos criticos..."
 
       # Obtener la última URI de la imagen de Docker subida a ECR para el servidor web.
-      - SERVER_IMAGE_URI="$REPOSITORY_URI:server-$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - SERVER_IMAGE_URI="$REPOSITORY_URI:server-latest"
       - echo "Nueva URI de la imagen Docker para el servidor -> $SERVER_IMAGE_URI"
 
       # Obtener la última URI de la imagen de Docker subida a ECR para Celery.
-      - CELERY_IMAGE_URI="$REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - CELERY_IMAGE_URI="$REPOSITORY_URI:celery-latest"
       - echo "Nueva URI de la imagen Docker para Celery -> $CELERY_IMAGE_URI"
 
       # Obtener la última URI de la imagen de Docker subida a ECR para RabbitMQ.
-      - RABBITMQ_IMAGE_URI="$REPOSITORY_URI:rabbitmq-latest"
+      - RABBITMQ_IMAGE_URI="rabbitmq:latest"
       - echo "Nueva URI de la imagen Docker para RabbitMQ -> $RABBITMQ_IMAGE_URI"
 
 
@@ -173,7 +173,7 @@ phases:
             "image": "'${SERVER_IMAGE_URI}'",
             "essential": true,
             "cpu": 512, 
-            "memory": 2048, 
+            "memory": 1024, 
             "environment": [
               {
                 "name": "NODE_ENV",
@@ -217,7 +217,7 @@ phases:
             "image": "'${CELERY_IMAGE_URI}'",
             "essential": true,
             "cpu": 512, 
-            "memory": 2048, 
+            "memory": 1024, 
             "environment": [
               {
                 "name": "CELERY_BROKER_URL",
