@@ -238,6 +238,7 @@ phases:
             "name": "'${RABBITMQ_CONTAINER_NAME}'",
             "image": "'${RABBITMQ_IMAGE_URI}'",
             "essential": true,
+            "user": "rabbitmq",
             "cpu": 512, 
             "memory": 1024, 
             "environment": [
