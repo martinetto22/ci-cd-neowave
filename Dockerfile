@@ -57,10 +57,15 @@ EXPOSE 3000
 
 WORKDIR server/ .
 
-# Comando para iniciar la aplicación
+# Añadir wait-for-it.sh al contenedor
 ADD https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh /usr/local/bin/wait-for-it
+
+# Modificar el script para usar sh en lugar de bash
+RUN sed -i '1s/.*/#!\/bin\/sh/' /usr/local/bin/wait-for-it
+
+# Hacer el script ejecutable
 RUN chmod +x /usr/local/bin/wait-for-it
 
-#CMD ["yarn", "start"]
-CMD ["sh", "-c", "/usr/local/bin/wait-for-it rabbitmq-stg:5672 --strict -- yarn start"]
 
+#CMD ["yarn", "start"]
+CMD ["sh", "-c", "/usr/local/bin/wait-for-it rabbitmq-stg:5672 --strict --timeout=60 -- yarn start"]
