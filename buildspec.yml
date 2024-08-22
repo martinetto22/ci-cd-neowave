@@ -66,6 +66,8 @@ phases:
     - export SG=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-stg' --query 'SecurityGroups[0].GroupId' --output text)
     - export NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-service-stg --query 'taskDefinition.taskDefinitionArn' --output text)
     
+    - echo "ARN de la nueva definición de tarea----> ${NEW_TASK_DEF}"
+
     # Token CodeArtifact
     - CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain public-artifacts --domain-owner 548305448673 --query authorizationToken --output text)
     - export CODEARTIFACT_AUTH_TOKEN
