@@ -58,4 +58,9 @@ EXPOSE 3000
 WORKDIR server/ .
 
 # Comando para iniciar la aplicación
-CMD ["yarn", "start"]
+ADD https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh /usr/local/bin/wait-for-it
+RUN chmod +x /usr/local/bin/wait-for-it
+
+#CMD ["yarn", "start"]
+CMD ["sh", "-c", "/usr/local/bin/wait-for-it rabbitmq-stg:5672 --strict -- yarn start"]
+
