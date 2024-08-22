@@ -50,7 +50,7 @@ phases:
     - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
-    - export CELERY_BROKER_URL="pyamqp://guest@rabbitmq-stg:5672//"
+    - export CELERY_BROKER_URL="pyamqp://guest@localhost//"
 
       # Variables de entorno adicionales para Celery
     - export NEOWAVE="stg"
