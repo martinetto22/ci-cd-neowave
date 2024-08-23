@@ -7,7 +7,6 @@ env:
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
     ECS_SERVICE_NAME: "NW-service-stg"
     BRANCH_NAME : "staging"
-    RABBITMQ_CONTAINER_NAME: "rabbitmq-stg"
     CELERY_CONTAINER_NAME: "celery_worker-stg"
     NEOWAVE: "staging"
 
@@ -50,7 +49,6 @@ phases:
     - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
-    - export CELERY_BROKER_URL="pyamqp://guest@localhost//"
 
       # Variables de entorno adicionales para Celery
     - export NEOWAVE="stg"
@@ -127,10 +125,10 @@ phases:
       - docker push $REPOSITORY_URI:celery-latest
       - docker push $REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION
 
-      - echo "Tagging the RabbitMQ image from Docker Hub..."
-      - docker pull rabbitmq:latest
-      - docker tag rabbitmq:latest $REPOSITORY_URI:rabbitmq-latest
-      - docker push $REPOSITORY_URI:rabbitmq-latest
+      - echo "Tagging the REDIS image from Docker Hub..."
+      - docker pull redis:latest
+      - docker tag redis:latest $REPOSITORY_URI:redis-latest
+      - docker push $REPOSITORY_URI:redis-latest
 
 
       # Create a container from the server image to access the compiled files
