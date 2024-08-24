@@ -49,6 +49,7 @@ phases:
     - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
+    - export VITE_API_URL=https://stg.neowave.app
 
       # Variables de entorno adicionales para Celery
     - export NEOWAVE="stg"
