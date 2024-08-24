@@ -144,14 +144,6 @@ phases:
 
   post_build:
     commands:
-      # Esperar a que el escaneo se complete y obtener los hallazgos
-      #- echo "Esperando el escaneado de la imagen..."
-      #- aws ecr wait image-scan-complete --repository-name neowave-ecr --image-id imageTag=latest
-      #- SCAN_FINDINGS=$(aws ecr describe-image-scan-findings --repository-name neowave-ecr --image-id imageTag=latest)
-
-      # Comprobar si hay hallazgos críticos y fallar si existen
-      #- echo "Comprobando si hay hallazgos criticos..."
-
 
       # Generar el archivo appspec.yml para la fase de despliegue
       - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" appspec.yml

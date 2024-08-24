@@ -16,6 +16,8 @@ WORKDIR /app
 # Configura Yarn para usar AWS CodeArtifact usando el archivo .yarnrc.yml
 RUN printf "npmRegistries:\n  \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\":\n    npmAlwaysAuth: true\n    npmAuthToken: \"%s\"\nnpmRegistryServer: \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\"\n" "${CODEARTIFACT_AUTH_TOKEN}" > .yarnrc.yml
 
+# Instala redis-cli usando apk
+RUN apk add --no-cache redis
 
 RUN mkdir client server
 
@@ -68,4 +70,3 @@ WORKDIR server/ .
 
 
 CMD ["yarn", "start"]
-#CMD ["sh", "-c", "/usr/local/bin/wait-for-it rabbitmq-stg:5672 --strict --timeout=60 -- yarn start"]
