@@ -3,7 +3,7 @@ Resources:
   - TargetService:
       Type: AWS::ECS::Service
       Properties:
-        TaskDefinition: "<TASK_DEFINITION>"
+        TaskDefinition: "<WEB_TASK_DEF>"
         LoadBalancerInfo:
           ContainerName: "NW-hello-world-container-stg"
           ContainerPort: 3000
@@ -11,5 +11,15 @@ Resources:
         NetworkConfiguration:
           AwsvpcConfiguration:
             Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
-            SecurityGroups: ["<SG>"]
+            SecurityGroups: ["<SG_WEB>"]
             AssignPublicIp: "DISABLED"
+  - TargetService:
+    Type: AWS::ECS::Service
+    Properties:
+      TaskDefinition: "<WORKER_TASK_DEF>"
+      PlatformVersion: "LATEST"
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
+          SecurityGroups: ["<SG_WORKER>"]
+          AssignPublicIp: "DISABLED"

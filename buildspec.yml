@@ -5,7 +5,6 @@ env:
     CONTAINER_PORT: "3000"
     CONTAINER_NAME: "NW-hello-world-container-stg"
     ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
-    ECS_SERVICE_NAME: "NW-service-stg"
     BRANCH_NAME : "staging"
     CELERY_CONTAINER_NAME: "celery_worker-stg"
     NEOWAVE: "staging"
@@ -61,11 +60,11 @@ phases:
     # Almacenar los valores directamente en variables de entorno
     - export SUBNET_ID_1=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[0].SubnetId' --output text)
     - export SUBNET_ID_2=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[1].SubnetId' --output text)
-    - export SG=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-stg' --query 'SecurityGroups[0].GroupId' --output text)
-    - export NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-stg --query 'taskDefinition.taskDefinitionArn' --output text)
+    - export SG_WEB=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-web-stg' --query 'SecurityGroups[0].GroupId' --output text)
+    - export SG_WORKER=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-worker-stg' --query 'SecurityGroups[0].GroupId' --output text)
+    - export WEB_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-stg --query 'taskDefinition.taskDefinitionArn' --output text)
+    - export WORKER_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-celery-stg --query 'taskDefinition.taskDefinitionArn' --output text)
     
-    - echo "ARN de la nueva definición de tarea----> ${NEW_TASK_DEF}"
-
     # Token CodeArtifact
     - CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain public-artifacts --domain-owner 548305448673 --query authorizationToken --output text)
     - export CODEARTIFACT_AUTH_TOKEN
@@ -105,11 +104,6 @@ phases:
       - docker push $REPOSITORY_URI:celery-latest
       - docker push $REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION
 
-      - echo "Tagging the REDIS image from Docker Hub..."
-      - docker pull redis:latest
-      - docker tag redis:latest $REPOSITORY_URI:redis-latest
-      - docker push $REPOSITORY_URI:redis-latest
-
       # Create a container from the server image to access the compiled files
       - echo "Creating a temporary container to access compiled files..."
       - docker create --name temp_container $REPOSITORY_URI:server-latest
@@ -124,10 +118,12 @@ phases:
     commands:
 
       # Generar el archivo appspec.yml para la fase de despliegue
-      - sed -i "s|<TASK_DEFINITION>|${NEW_TASK_DEF}|g" appspec.yml
+      - sed -i "s|<WEB_TASK_DEF>|${WEB_TASK_DEF}|g" appspec.yml
+      - sed -i "s|<WORKER_TASK_DEF>|${WORKER_TASK_DEF}|g" appspec.yml
       - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
       - sed -i "s|<SUBNET_2>|$SUBNET_ID_2|g" appspec.yml
-      - sed -i "s|<SG>|$SG|g" appspec.yml
+      - sed -i "s|<SG_WEB>|$SG_WEB|g" appspec.yml
+      - sed -i "s|<SG_WORKER>|$SG_WORKER|g" appspec.yml
 
       # Mostrar el contenido de los archivos para depuración
       - echo "Contenido final del archivo appspec.yml:"
