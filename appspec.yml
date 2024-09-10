@@ -13,13 +13,3 @@ Resources:
             Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
             SecurityGroups: ["<SG_WEB>"]
             AssignPublicIp: "DISABLED"
-  - TargetService:
-    Type: AWS::ECS::Service
-    Properties:
-      TaskDefinition: "<WORKER_TASK_DEF>"
-      PlatformVersion: "LATEST"
-      NetworkConfiguration:
-        AwsvpcConfiguration:
-          Subnets: ["<SUBNET_1>", "<SUBNET_2>"]
-          SecurityGroups: ["<SG_WORKER>"]
-          AssignPublicIp: "DISABLED"
