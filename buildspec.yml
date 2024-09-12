@@ -62,7 +62,7 @@ phases:
     - export SUBNET_ID_2=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[1].SubnetId' --output text)
     - export SG_WEB=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-web-stg' --query 'SecurityGroups[0].GroupId' --output text)
     - export SG_WORKER=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-worker-stg' --query 'SecurityGroups[0].GroupId' --output text)
-    - export WEB_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-stg --query 'taskDefinition.taskDefinitionArn' --output text)
+    - export WEB_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-web-stg --query 'taskDefinition.taskDefinitionArn' --output text)
     - export WORKER_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-celery-stg --query 'taskDefinition.taskDefinitionArn' --output text)
     
     # Token CodeArtifact
