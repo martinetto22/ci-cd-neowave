@@ -5,7 +5,7 @@ Resources:
       Properties:
         TaskDefinition: "<WEB_TASK_DEF>"
         LoadBalancerInfo:
-          ContainerName: "NW-hello-world-container-stg"
+          ContainerName: "NW-hello-world-container-pro"
           ContainerPort: 3000
         PlatformVersion: "LATEST"
         NetworkConfiguration:

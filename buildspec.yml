@@ -3,11 +3,11 @@ version: 0.2
 env:
   variables:
     CONTAINER_PORT: "3000"
-    CONTAINER_NAME: "NW-hello-world-container-stg"
-    ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-stg"
-    BRANCH_NAME : "staging"
-    CELERY_CONTAINER_NAME: "celery_worker-stg"
-    NEOWAVE: "staging"
+    CONTAINER_NAME: "NW-hello-world-container-pro"
+    ECS_CLUSTER_NAME: "neo-wave-cluster-ecs-pro"
+    BRANCH_NAME : "production"
+    CELERY_CONTAINER_NAME: "celery_worker-pro"
+    NEOWAVE: "production"
 
 phases:
 
@@ -40,17 +40,17 @@ phases:
 
     # Definim variables entorn
     - echo "Obteniendo variables de entorno de Secrets Manager..."
-    - ENVIRONMENT=$(aws secretsmanager get-secret-value --secret-id staging_environment --query SecretString --output text | jq -r '.')
+    - ENVIRONMENT=$(aws secretsmanager get-secret-value --secret-id production_environment --query SecretString --output text | jq -r '.')
     - export NODE_ENV=$(echo $ENVIRONMENT | jq -r '.node_env')
     - export PORT=$(echo $ENVIRONMENT | jq -r '.port') 
     - export MONGODB_CNN=$(echo $ENVIRONMENT | jq -r '.mongodb_cnn')
     - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
-    - export VITE_API_URL=https://stg.neowave.app
+    - export VITE_API_URL=https://neowave.app
 
       # Variables de entorno adicionales para Celery
-    - export NEOWAVE="stg"
+    - export NEOWAVE="pro"
    
     # Obteniendo el EXECUTION_ROLE_ARN
     - >
@@ -58,12 +58,12 @@ phases:
       --query 'Role.Arn' --output text)
 
     # Almacenar los valores directamente en variables de entorno
-    - export SUBNET_ID_1=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[0].SubnetId' --output text)
-    - export SUBNET_ID_2=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-stg' --query 'Subnets[1].SubnetId' --output text)
-    - export SG_WEB=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-web-stg' --query 'SecurityGroups[0].GroupId' --output text)
-    - export SG_WORKER=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-worker-stg' --query 'SecurityGroups[0].GroupId' --output text)
-    - export WEB_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-web-stg --query 'taskDefinition.taskDefinitionArn' --output text)
-    - export WORKER_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-celery-stg --query 'taskDefinition.taskDefinitionArn' --output text)
+    - export SUBNET_ID_1=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-pro' --query 'Subnets[0].SubnetId' --output text)
+    - export SUBNET_ID_2=$(aws ec2 describe-subnets --filters Name=tag:Name,Values='Fargate-pro' --query 'Subnets[1].SubnetId' --output text)
+    - export SG_WEB=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-web-pro' --query 'SecurityGroups[0].GroupId' --output text)
+    - export SG_WORKER=$(aws ec2 describe-security-groups --filters Name=tag:Name,Values='Fargate-worker-pro' --query 'SecurityGroups[0].GroupId' --output text)
+    - export WEB_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-web-pro --query 'taskDefinition.taskDefinitionArn' --output text)
+    - export WORKER_TASK_DEF=$(aws ecs describe-task-definition --task-definition NW-celery-pro --query 'taskDefinition.taskDefinitionArn' --output text)
     
     # Token CodeArtifact
     - CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain public-artifacts --domain-owner 548305448673 --query authorizationToken --output text)
