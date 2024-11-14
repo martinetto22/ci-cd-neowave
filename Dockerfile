@@ -1,5 +1,5 @@
 # Utiliza una imagen base oficial de Node.js. Puedes elegir la versión específica de Node que necesites.
-FROM node:18-alpine
+FROM node:18-alpine3.18
 
 RUN apk update --no-cache
 
