@@ -1,7 +1,7 @@
 # Utiliza una imagen base oficial de Node.js. Puedes elegir la versión específica de Node que necesites.
 FROM node:18-alpine
 
-RUN apk update && apk upgrade --no-cache
+RUN apk update --no-cache
 
 # Argumento de construcción para el token de CodeArtifact
 ARG CODEARTIFACT_AUTH_TOKEN
