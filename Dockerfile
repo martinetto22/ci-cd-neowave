@@ -1,17 +1,13 @@
 # Utiliza una imagen base oficial de Node.js. Puedes elegir la versión específica de Node que necesites.
 FROM node:18-alpine
 
+RUN apk update && apk upgrade --no-cache
+
 # Argumento de construcción para el token de CodeArtifact
 ARG CODEARTIFACT_AUTH_TOKEN
 
 # Establece el directorio de trabajo dentro del contenedor
 WORKDIR /app
-
-# Crea un archivo .yarnrc para configurar Yarn para usar AWS CodeArtifact
-#RUN echo "registry \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\"" > .yarnrc && \
-#    echo "//public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/:_authToken=\"${CODEARTIFACT_AUTH_TOKEN}\"" >> .yarnrc && \
-#    echo "always-auth true" >> .yarnrc
-
 
 # Configura Yarn para usar AWS CodeArtifact usando el archivo .yarnrc.yml
 RUN printf "npmRegistries:\n  \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\":\n    npmAlwaysAuth: true\n    npmAuthToken: \"%s\"\nnpmRegistryServer: \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\"\n" "${CODEARTIFACT_AUTH_TOKEN}" > .yarnrc.yml
@@ -55,20 +51,9 @@ RUN cp dist -r ../server/client
 # Vuelve al directorio raíz de /app
 WORKDIR /app
 
-
 # Expone el puerto que tu aplicación usará. Cambia "3000" por el puerto que tu app use.
 EXPOSE 3000
 
 WORKDIR server/ .
-
-# Añadir wait-for-it.sh al contenedor
-#ADD https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh /usr/local/bin/wait-for-it
-
-# Modificar el script para usar sh en lugar de bash
-#RUN sed -i '1s/.*/#!\/bin\/sh/' /usr/local/bin/wait-for-it
-
-# Hacer el script ejecutable
-#RUN chmod +x /usr/local/bin/wait-for-it
-
 
 CMD ["yarn", "start"]
