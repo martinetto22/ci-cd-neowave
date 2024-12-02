@@ -47,7 +47,7 @@ phases:
     - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
     - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
-    - export VITE_API_URL=https://neowave.app
+    - export VITE_API_URL=https://neowave.app/
 
       # Variables de entorno adicionales para Celery
     - export NEOWAVE="pro"
@@ -75,9 +75,7 @@ phases:
     - yarn config set npmRegistries["https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/"].npmAlwaysAuth "true"
 
     # Crear los directorios server y client
-    - mkdir -p ./server
-    - mkdir -p ./client
-    - mkdir -p ./celery
+    - mkdir -p ./server Let's try to set the
     - mv ../01/* ./server/
     - mv ../02/* ./client/
     - mv ../03/* ./celery/
