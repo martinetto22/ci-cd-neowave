@@ -36,7 +36,7 @@ RUN mkdir client
 
 # Cambia al directorio del cliente, copia los archivos de configuración de dependencias y los instala
 WORKDIR /app/client
-#ENV VITE_API_URL="https://stg.neowave.app"
+ENV VITE_API_URL="https://neowave.app"
 # COPY client/package.json client/yarn.lock ./
 COPY client/package.json ./
 
