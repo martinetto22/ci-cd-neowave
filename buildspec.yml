@@ -114,7 +114,6 @@ phases:
 
   post_build:
     commands:
-
       # Generar el archivo appspec.yml para la fase de despliegue
       - sed -i "s|<WEB_TASK_DEF>|${WEB_TASK_DEF}|g" appspec.yml
       - sed -i "s|<SUBNET_1>|$SUBNET_ID_1|g" appspec.yml
