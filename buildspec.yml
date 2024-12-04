@@ -97,7 +97,7 @@ phases:
       - docker rm -f temp_container || true
       - echo "Creating a temporary container to access compiled files..."
       - docker create --name temp_container $REPOSITORY_URI:server-latest
-      - docker cp temp_container:/app/server/client ./compiled_files
+      - docker cp temp_container:/app/server/build/client ./compiled_files
       - docker rm temp_container
 
       # List all files and directories to identify compiled files
