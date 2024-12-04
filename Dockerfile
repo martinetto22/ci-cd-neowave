@@ -43,6 +43,8 @@ COPY client/package.json ./
 RUN yarn install
 
 # Copia el resto de los archivos del cliente y construye el proyecto
+ENV VITE_API_URL="https://pro.neowave.app/graphql"
+ENV VITE_WS_GRAPHQL="wss://pro.neowave.app/graphql"
 COPY client/ .
 RUN yarn vite build
 
