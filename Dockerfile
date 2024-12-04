@@ -31,7 +31,7 @@ COPY server/ .
 RUN yarn build
 
 
-WORKDIR /app/server/
+WORKDIR /app/server/src/
 RUN mkdir client
 
 # Cambia al directorio del cliente, copia los archivos de configuración de dependencias y los instala
@@ -46,7 +46,7 @@ RUN yarn install
 COPY client/ .
 RUN yarn vite build
 
-RUN cp dist -r ../server/client
+RUN cp dist -r ../server/src/client
 
 # Vuelve al directorio raíz de /app
 WORKDIR /app
