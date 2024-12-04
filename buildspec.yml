@@ -51,6 +51,8 @@ phases:
     - export AWS_SECRET_ACCESS_KEY=$(echo $ENVIRONMENT | jq -r '.aws_secret_acces_key')
     - export AWS_ACCESS_KEY_ID=$(echo $ENVIRONMENT | jq -r '.aws_acces_key_id')
     - export AWS_S3_BUCKET_NAME=users-profile-stg
+    - export REDIS_HOST=$(echo $ENVIRONMENT | jq -r '.redis_host')
+    - export REDIS_PORT=$(echo $ENVIRONMENT | jq -r '.redis_port')
     #- export VITE_API_URL=https://neowave.app
 
     #- echo $VITE_API_URL
