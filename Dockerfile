@@ -35,6 +35,8 @@ WORKDIR /app/server/build/
 RUN mkdir client
 
 # Cambia al directorio del cliente, copia los archivos de configuración de dependencias y los instala
+ENV VITE_API_URL="https://pro.neowave.app/graphql"
+ENV VITE_WS_GRAPHQL="wss://pro.neowave.app/graphql"
 WORKDIR /app/client
 
 # COPY client/package.json client/yarn.lock ./
@@ -43,8 +45,6 @@ COPY client/package.json ./
 RUN yarn install
 
 # Copia el resto de los archivos del cliente y construye el proyecto
-ENV VITE_API_URL="https://pro.neowave.app/graphql"
-ENV VITE_WS_GRAPHQL="wss://pro.neowave.app/graphql"
 COPY client/ .
 RUN yarn vite build
 
