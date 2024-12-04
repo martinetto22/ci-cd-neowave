@@ -46,7 +46,11 @@ phases:
     - export MONGODB_CNN=$(echo $ENVIRONMENT | jq -r '.mongodb_cnn')
     - export FRED_API_KEY=$(echo $ENVIRONMENT | jq -r '.fred_api_key')
     - export FMP_API_KEY=$(echo $ENVIRONMENT | jq -r '.fmp_api_key')
-    - export SECRETORPRIVATEKEY=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
+    - export JWT_SECRET=$(echo $ENVIRONMENT | jq -r '.secretorprivatekey')
+    - export AWS_REGION=eu-west-2
+    - export AWS_SECRET_ACCESS_KEY=$(echo $ENVIRONMENT | jq -r '.aws_secret_acces_key')
+    - export AWS_ACCESS_KEY_ID=$(echo $ENVIRONMENT | jq -r '.aws_acces_key')
+    - export AWS_S3_BUCKET_NAME=users-profile-stg
     #- export VITE_API_URL=https://neowave.app
 
     #- echo $VITE_API_URL
