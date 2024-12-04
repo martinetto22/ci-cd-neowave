@@ -36,9 +36,7 @@ RUN mkdir client
 
 # Cambia al directorio del cliente, copia los archivos de configuración de dependencias y los instala
 WORKDIR /app/client
-ENV VITE_API_URL="https://pro.neowave.app/graphql"
-ENV VITE_WS_GRAPHQL="wss://pro.neowave.app:3000/graphql"
-ENV REDIS_PORT=6379
+
 # COPY client/package.json client/yarn.lock ./
 COPY client/package.json ./
 
