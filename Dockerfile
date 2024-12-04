@@ -46,7 +46,7 @@ RUN yarn install
 COPY client/ .
 RUN yarn vite build
 
-RUN cp dist -r ../server/build/client
+RUN cp dist -r ../server/build/client/dist
 
 # Vuelve al directorio raíz de /app
 WORKDIR /app
