@@ -94,6 +94,7 @@ phases:
       - docker push $REPOSITORY_URI:celery-$CODEBUILD_RESOLVED_SOURCE_VERSION
 
       # Create a container from the server image to access the compiled files
+      - docker rm -f temp_container || true
       - echo "Creating a temporary container to access compiled files..."
       - docker create --name temp_container $REPOSITORY_URI:server-latest
       - docker cp temp_container:/app/server/client ./compiled_files
