@@ -1,6 +1,9 @@
 # Utiliza una imagen base oficial de Node.js. Puedes elegir la versión específica de Node que necesites.
 FROM node:18-alpine3.18
 
+ENV VITE_API_GRAPHQL="https://pro.neowave.app/graphql"
+ENV VITE_WS_GRAPHQL="wss://pro.neowave.app/graphql"
+
 RUN apk update --no-cache
 
 # Argumento de construcción para el token de CodeArtifact
@@ -35,8 +38,6 @@ WORKDIR /app/server/build/
 RUN mkdir client
 
 # Cambia al directorio del cliente, copia los archivos de configuración de dependencias y los instala
-ENV VITE_API_URL="https://pro.neowave.app/graphql"
-ENV VITE_WS_GRAPHQL="wss://pro.neowave.app/graphql"
 WORKDIR /app/client
 
 # COPY client/package.json client/yarn.lock ./
