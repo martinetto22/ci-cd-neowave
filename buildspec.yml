@@ -110,11 +110,7 @@ phases:
     commands:
       # Actualizar la tarea del worker en ECS
       - echo "Actualizando el servicio ECS para el worker..."
-      - aws ecs update-service \
-          --cluster $ECS_CLUSTER_NAME \
-          --service $CELERY_SERVICE_NAME \
-          --task-definition $WORKER_TASK_DEF \
-          --force-new-deployment
+      - aws ecs update-service --cluster $ECS_CLUSTER_NAME --service $CELERY_SERVICE_NAME --task-definition $WORKER_TASK_DEF --force-new-deployment
       - echo "Servicio ECS para el worker actualizado con la nueva definición de tarea."
 
       # Generar el archivo appspec.yml para la fase de despliegue
