@@ -27,6 +27,7 @@ COPY server/package.json ./server/
 
 WORKDIR /app/server
 
+RUN yarn config set registry https://registry.npmjs.org
 RUN yarn install
 
 
