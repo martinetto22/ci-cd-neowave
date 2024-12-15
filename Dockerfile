@@ -1,8 +1,8 @@
 # Utiliza una imagen base oficial de Node.js. Puedes elegir la versión específica de Node que necesites.
 FROM node:18-alpine3.18
 
-ENV VITE_API_GRAPHQL="https://pro.neowave.app/graphql"
-ENV VITE_WS_GRAPHQL="wss://pro.neowave.app/graphql"
+ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
+ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
 
 RUN apk update --no-cache
 
