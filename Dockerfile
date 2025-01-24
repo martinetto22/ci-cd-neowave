@@ -70,6 +70,8 @@ RUN pnpm run build
 # Copia el build del cliente al servidor
 RUN cp -r dist /app/server/build/client/dist
 
+ENV HUSKY=0
+
 # Vuelve al directorio del servidor para iniciar la app
 WORKDIR /app/server
 
