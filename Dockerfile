@@ -28,37 +28,37 @@ COPY server/package.json ./server/
 
 WORKDIR /app/server
 
-RUN yarn config set registry https://registry.npmjs.org
-RUN yarn install
+RUN npm install -g pnpm
+RUN pnpm config set registry https://registry.npmjs.org
 
+# Instala las dependencias del servidor
+RUN pnpm install
 
+# Copia el resto de los archivos del servidor y construye el proyecto
 COPY server/ .
-RUN yarn build
+RUN pnpm build
 
-
-WORKDIR /app/server/build/
-RUN mkdir client
-
-# Cambia al directorio del cliente, copia los archivos de configuración de dependencias y los instala
+# Configura el cliente
 WORKDIR /app/client
 
-# COPY client/package.json client/yarn.lock ./
+# Copia el archivo de dependencias del cliente
 COPY client/package.json ./
 
-RUN yarn install
+# Instala las dependencias del cliente
+RUN pnpm install
 
 # Copia el resto de los archivos del cliente y construye el proyecto
 COPY client/ .
-RUN yarn vite build
+RUN pnpm run build
 
-RUN cp dist -r ../server/build/client/dist
+# Copia los archivos construidos del cliente al servidor
+RUN cp -r dist /app/server/build/client/dist
 
-# Vuelve al directorio raíz de /app
-WORKDIR /app
+# Cambia al directorio raíz del servidor
+WORKDIR /app/server
 
-# Expone el puerto que tu aplicación usará. Cambia "3000" por el puerto que tu app use.
+# Expone el puerto que la aplicación utiliza
 EXPOSE 3000
 
-WORKDIR server/ .
-
-CMD ["yarn", "start"]
+# Comando para iniciar la aplicación
+CMD ["pnpm", "start"]
