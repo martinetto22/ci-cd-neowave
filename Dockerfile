@@ -1,64 +1,80 @@
-# Utiliza una imagen base oficial de Node.js. Puedes elegir la versión específica de Node que necesites.
+# Utiliza una imagen base oficial de Node.js. Elige la versión que necesites.
 FROM node:18-alpine3.18
 
+# Variables de entorno
 ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
 ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
 ENV NODE_ENV="production"
 
+# Actualiza los repositorios de Alpine
 RUN apk update --no-cache
 
 # Argumento de construcción para el token de CodeArtifact
 ARG CODEARTIFACT_AUTH_TOKEN
 
-# Establece el directorio de trabajo dentro del contenedor
+# Crea el directorio de trabajo de la app
 WORKDIR /app
 
-# Configura Yarn para usar AWS CodeArtifact usando el archivo .yarnrc.yml
-RUN printf "npmRegistries:\n  \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\":\n    npmAlwaysAuth: true\n    npmAuthToken: \"%s\"\nnpmRegistryServer: \"https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\"\n" "${CODEARTIFACT_AUTH_TOKEN}" > .yarnrc.yml
+# Instala pnpm globalmente
+RUN npm install -g pnpm
 
-# Instala redis-cli usando apk
+# Configura pnpm para usar AWS CodeArtifact
+RUN printf "registry=https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\n\
+always-auth=true\n\
+//public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/:_authToken=%s\n" \
+"${CODEARTIFACT_AUTH_TOKEN}" > .npmrc
+
+# Instala redis-cli
 RUN apk add --no-cache redis
 
+# Crea carpetas para server y client
 RUN mkdir client server
 
-# Copia el archivo package.json y yarn.lock en el directorio de trabajo actual (/app)
+################
+# Sección SERVER
+################
+
+# Copia el package.json y pnpm-lock.yaml (si existe) del servidor
 COPY server/package.json ./server/
+# Si tu proyecto usa pnpm-lock.yaml, descomenta la siguiente línea (asegúrate de copiar también ese archivo):
+# COPY server/pnpm-lock.yaml ./server/
 
-# COPY server/package.json server/yarn.lock ./server/
-
+# Pasa al directorio del servidor
 WORKDIR /app/server
 
-RUN npm install -g pnpm
-RUN pnpm config set registry https://registry.npmjs.org
-
-# Instala las dependencias del servidor
+# Instala dependencias del servidor
 RUN pnpm install
 
 # Copia el resto de los archivos del servidor y construye el proyecto
 COPY server/ .
 RUN pnpm build
 
-# Configura el cliente
+################
+# Sección CLIENT
+################
+
+# Pasa al directorio del cliente
 WORKDIR /app/client
 
-# Copia el archivo de dependencias del cliente
+# Copia el package.json y pnpm-lock.yaml (si existe) del cliente
 COPY client/package.json ./
+# COPY client/pnpm-lock.yaml ./
 
-# Instala las dependencias del cliente
+# Instala dependencias del cliente
 RUN pnpm install
 
 # Copia el resto de los archivos del cliente y construye el proyecto
 COPY client/ .
 RUN pnpm run build
 
-# Copia los archivos construidos del cliente al servidor
+# Copia el build del cliente al servidor
 RUN cp -r dist /app/server/build/client/dist
 
-# Cambia al directorio raíz del servidor
+# Vuelve al directorio del servidor para iniciar la app
 WORKDIR /app/server
 
-# Expone el puerto que la aplicación utiliza
+# Expone el puerto (ajusta según lo requiera tu servidor)
 EXPOSE 3000
 
-# Comando para iniciar la aplicación
+# Comando por defecto para arrancar
 CMD ["pnpm", "start"]
