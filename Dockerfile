@@ -3,6 +3,7 @@ FROM node:18-alpine3.18
 
 ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
 ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
+ENV NODE_ENV="production"
 
 RUN apk update --no-cache
 
