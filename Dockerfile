@@ -44,7 +44,7 @@ WORKDIR /app/server
 
 ENV HUSKY=0
 # Instala dependencias del servidor
-RUN pnpm install
+RUN pnpm install --prod && pnpm cache clean
 
 # Copia el resto de los archivos del servidor y construye el proyecto
 COPY server/ .
@@ -63,7 +63,7 @@ COPY client/package.json ./
 
 ENV HUSKY=0
 # Instala dependencias del cliente
-RUN pnpm install
+RUN pnpm install --prod && pnpm cache clean
 
 # Copia el resto de los archivos del cliente y construye el proyecto
 COPY client/ .
