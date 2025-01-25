@@ -22,8 +22,8 @@ COPY server/pnpm-lock.yaml ./server/
 
 WORKDIR /app/server
 
-RUN pnpm config set registry https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository//
 RUN pnpm install
+# RUN pnpm config set registry https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository//
 
 COPY server/ .
 RUN pnpm run build
