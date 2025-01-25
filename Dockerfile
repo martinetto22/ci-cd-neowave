@@ -34,17 +34,15 @@ RUN mkdir client server
 # Sección SERVER
 ################
 
-# Copia el package.json del servidor
+# Copia los archivos de dependencias del servidor
 COPY server/package.json ./server/
+COPY server/pnpm-lock.yaml ./server/
 
 # Pasa al directorio del servidor
 WORKDIR /app/server
 
-# Elimina el script prepare que usa Husky
-RUN npm pkg delete scripts.prepare
-
-# Instala dependencias del servidor (sin --prod para incluir Husky si fuera necesario)
-RUN pnpm install && pnpm cache clean
+# Instala dependencias (incluyendo devDependencies)
+RUN NODE_ENV=development pnpm install && pnpm cache clean
 
 # Copia y construye el proyecto del servidor
 COPY server/ .
@@ -57,14 +55,12 @@ RUN pnpm build
 # Pasa al directorio del cliente
 WORKDIR /app/client
 
-# Copia el package.json del cliente
+# Copia los archivos de dependencias del cliente
 COPY client/package.json ./
-
-# Elimina el script prepare que usa Husky
-RUN npm pkg delete scripts.prepare
+COPY client/pnpm-lock.yaml ./
 
 # Instala dependencias del cliente
-RUN pnpm install && pnpm cache clean
+RUN NODE_ENV=development pnpm install && pnpm cache clean
 
 # Copia y construye el proyecto del cliente
 COPY client/ .
