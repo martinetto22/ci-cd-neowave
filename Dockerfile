@@ -1,4 +1,4 @@
-# Utiliza una imagen base oficial de Node.js. Elige la versión que necesites.
+# Utiliza una imagen base oficial de Node.js
 FROM node:18-alpine3.18
 
 # Variables de entorno
@@ -34,19 +34,19 @@ RUN mkdir client server
 # Sección SERVER
 ################
 
-# Copia el package.json y pnpm-lock.yaml (si existe) del servidor
+# Copia el package.json del servidor
 COPY server/package.json ./server/
-# Si tu proyecto usa pnpm-lock.yaml, descomenta la siguiente línea (asegúrate de copiar también ese archivo):
-# COPY server/pnpm-lock.yaml ./server/
 
 # Pasa al directorio del servidor
 WORKDIR /app/server
 
-ENV HUSKY=0
-# Instala dependencias del servidor
-RUN pnpm install --prod && pnpm cache clean
+# Elimina el script prepare que usa Husky
+RUN npm pkg delete scripts.prepare
 
-# Copia el resto de los archivos del servidor y construye el proyecto
+# Instala dependencias del servidor (sin --prod para incluir Husky si fuera necesario)
+RUN pnpm install && pnpm cache clean
+
+# Copia y construye el proyecto del servidor
 COPY server/ .
 RUN pnpm build
 
@@ -57,15 +57,16 @@ RUN pnpm build
 # Pasa al directorio del cliente
 WORKDIR /app/client
 
-# Copia el package.json y pnpm-lock.yaml (si existe) del cliente
+# Copia el package.json del cliente
 COPY client/package.json ./
-# COPY client/pnpm-lock.yaml ./
 
-ENV HUSKY=0
+# Elimina el script prepare que usa Husky
+RUN npm pkg delete scripts.prepare
+
 # Instala dependencias del cliente
-RUN pnpm install --prod && pnpm cache clean
+RUN pnpm install && pnpm cache clean
 
-# Copia el resto de los archivos del cliente y construye el proyecto
+# Copia y construye el proyecto del cliente
 COPY client/ .
 RUN pnpm run build
 
@@ -75,7 +76,7 @@ RUN cp -r dist /app/server/build/client/dist
 # Vuelve al directorio del servidor para iniciar la app
 WORKDIR /app/server
 
-# Expone el puerto (ajusta según lo requiera tu servidor)
+# Expone el puerto
 EXPOSE 3000
 
 # Comando por defecto para arrancar
