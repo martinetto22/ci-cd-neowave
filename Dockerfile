@@ -7,28 +7,29 @@ RUN apk update --no-cache
 ARG CODEARTIFACT_AUTH_TOKEN
 WORKDIR /app
 
+
 RUN apk add --no-cache redis
 RUN npm install -g pnpm@9.15.2
-
-RUN mkdir -p client server
 
 WORKDIR /app/server
 
 COPY server/package.json server/pnpm-lock.yaml ./
 RUN NODE_ENV=development pnpm install --prod false
-
 COPY server/ .
 RUN pnpm run build
+
+RUN mkdir -p build/client/dist
 
 WORKDIR /app/client
 
 COPY client/package.json client/pnpm-lock.yaml ./
 RUN NODE_ENV=development pnpm install --prod false
-
 COPY client/ .
 RUN pnpm vite build
 
-RUN cp -r dist ../server/build/client/dist
+RUN mkdir -p ../server/build/client/dist && \
+    cp -r dist/* ../server/build/client/dist/
+
 WORKDIR /app/server
 
 ENV NODE_ENV=production
