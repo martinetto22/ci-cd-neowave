@@ -4,7 +4,6 @@ FROM node:18-alpine3.18
 # Variables de entorno
 ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
 ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
-ENV NODE_ENV="production"
 
 # Argumento para el token CodeArtifact
 ARG CODEARTIFACT_AUTH_TOKEN
