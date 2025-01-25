@@ -58,7 +58,7 @@ COPY client/ .
 RUN pnpm run build
 
 # Copiamos el build del cliente al directorio del servidor
-RUN cp -r dist ../server/build/client/dist
+RUN cp -r dist /app/server/build/client/dist
 
 # Regresamos al servidor para arrancar la app
 WORKDIR /app/server
