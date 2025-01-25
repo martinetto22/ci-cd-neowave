@@ -1,4 +1,4 @@
-# Utiliza una imagen base oficial de Node.js
+# Usa node 18 en Alpine
 FROM node:18-alpine3.18
 
 # Variables de entorno
@@ -6,74 +6,66 @@ ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
 ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
 ENV NODE_ENV="production"
 
-# Actualiza los repositorios de Alpine
-RUN apk update --no-cache
-
-# Argumento de construcción para el token de CodeArtifact
+# Argumento para el token CodeArtifact
 ARG CODEARTIFACT_AUTH_TOKEN
 
-# Crea el directorio de trabajo de la app
+# Actualizamos Alpine e instalamos redis-cli
+RUN apk update --no-cache && \
+    apk add --no-cache redis
+
+# Creamos directorio de trabajo
 WORKDIR /app
 
-# Instala pnpm globalmente
+# Instalamos pnpm globalmente
 RUN npm install -g pnpm
 
-# Configura pnpm para usar AWS CodeArtifact
+# Configuramos .npmrc para CodeArtifact
 RUN printf "registry=https://public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/\n\
 always-auth=true\n\
 //public-artifacts-548305448673.d.codeartifact.eu-west-2.amazonaws.com/npm/backend-repository/:_authToken=%s\n" \
 "${CODEARTIFACT_AUTH_TOKEN}" > .npmrc
 
-# Instala redis-cli
-RUN apk add --no-cache redis
-
-# Crea carpetas para server y client
+# Creamos carpetas para server y client
 RUN mkdir client server
 
-################
-# Sección SERVER
-################
-
-# Copia los archivos de dependencias del servidor
-COPY server/package.json ./server/
-COPY server/pnpm-lock.yaml ./server/
-
-# Pasa al directorio del servidor
+##############################
+# 1. SECCIÓN: BUILD SERVIDOR
+##############################
 WORKDIR /app/server
 
-# Instala dependencias (incluyendo devDependencies)
-RUN NODE_ENV=development pnpm install && pnpm cache clean
+# Copiamos los archivos de dependencias para aprovechar la caché de Docker
+COPY server/package.json server/pnpm-lock.yaml ./
 
-# Copia y construye el proyecto del servidor
+# Instalamos dependencias del servidor
+RUN pnpm install
+
+# Copiamos el resto del código del servidor y compilamos
 COPY server/ .
 RUN pnpm build
 
-################
-# Sección CLIENT
-################
-
-# Pasa al directorio del cliente
+##############################
+# 2. SECCIÓN: BUILD CLIENTE
+##############################
 WORKDIR /app/client
 
-# Copia los archivos de dependencias del cliente
-COPY client/package.json ./
-COPY client/pnpm-lock.yaml ./
+# Copiamos archivos de dependencias del cliente
+COPY client/package.json client/pnpm-lock.yaml ./
 
-# Instala dependencias del cliente
-RUN NODE_ENV=development pnpm install && pnpm cache clean
+# Instalamos dependencias del cliente
+RUN pnpm install
 
-# Copia y construye el proyecto del cliente
+# Copiamos el resto del código del cliente y construimos
 COPY client/ .
 RUN pnpm run build
 
-# Copia el build del cliente al servidor
-RUN cp dist -r ../server/build/client/dist
+# Copiamos el build del cliente al directorio del servidor
+RUN cp -r dist ../server/build/client/dist
 
-# Vuelve al directorio del servidor para iniciar la app
+# Regresamos al servidor para arrancar la app
 WORKDIR /app/server
 
-# Expone el puerto
+# Exponemos el puerto que usa la app (ajusta si tu servidor usa otro)
 EXPOSE 3000
 
-# Comando por defecto para arrancar
+# Comando de inicio del servidor
 CMD ["pnpm", "start"]
