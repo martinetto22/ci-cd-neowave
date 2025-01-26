@@ -23,9 +23,9 @@ RUN mkdir -p build/client/dist
 WORKDIR /app/client
 
 COPY client/package.json client/pnpm-lock.yaml ./
-RUN NODE_ENV=development pnpm install --prod false
+RUN NODE_ENV=development pnpm install --prod false --unsafe-perm
 COPY client/ .
-RUN pnpm vite build
+RUN pnpm exec vite build
 
 RUN mkdir -p ../server/build/client/dist && \
     cp -r dist/* ../server/build/client/dist/
