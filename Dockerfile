@@ -1,10 +1,11 @@
-FROM node:18-alpine3.18
+#FROM node:18-alpine3.18
+FROM node:23-alpine
+
 
 ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
 ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
 
 RUN apk update --no-cache
-ARG CODEARTIFACT_AUTH_TOKEN
 WORKDIR /app
 
 
