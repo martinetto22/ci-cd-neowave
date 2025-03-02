@@ -4,6 +4,7 @@ FROM node:23-alpine
 
 ENV VITE_API_GRAPHQL="https://neowave.app/graphql"
 ENV VITE_WS_GRAPHQL="wss://neowave.app/graphql"
+ENV VITE_SERVER_URL="https://neowave.app"
 
 RUN apk update --no-cache
 WORKDIR /app
